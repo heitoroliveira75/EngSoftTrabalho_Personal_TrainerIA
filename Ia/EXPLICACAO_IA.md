@@ -78,7 +78,7 @@ Aqui está o coração da avaliação técnica:
 Neste momento, a branch `IA` possui seu núcleo completamente homologado:
 
 ### 3.1. Exercícios Já Mapeados
-O catálogo central (`CATALOGO_EXERCICIOS`) suporta **14 exercícios mapeados**:
+O catálogo central (`CATALOGO_EXERCICIOS`) possui **22 exercícios mapeados**. Entre eles:
 1. **Desenvolvimento de Ombro (Shoulder Press):** Monitora cotovelo e ombro; detecta repetição incompleta, descida excessiva do braço e ombro caído.
 2. **Agachamento Livre (Squat):** Monitora joelho e quadril; detecta agachamento curto (falta de profundidade) e inclinação excessiva do tronco.
 3. **Rosca Direta de Bíceps (Bicep Curl):** Monitora cotovelo e estabilidade do ombro; detecta flexão incompleta e projeção incorreta do ombro.
@@ -90,6 +90,7 @@ O catálogo central (`CATALOGO_EXERCICIOS`) suporta **14 exercícios mapeados**:
 9. **Rosca Martelo (Hammer Curl):** Monitora cotovelo em pegada neutra e visão de perfil.
 0. **Tríceps Francês Sentado (French Press):** Monitora extensão vertical de cotovelo e estabilidade do braço.
 c. **Puxada Alta Costas:** Monitora a puxada na polia com enquadramento de costas (visão posterior).
+pf. **Puxada Frontal:** Barra puxada à frente do peito, gravada por trás do sujeito. O gabarito será gerado a partir do vídeo de referência.
 f. **Crucifixo Reto com Halteres (Chest Fly):** Monitora abdução horizontal no banco reto e estabilidade dos cotovelos semi-flexionados.
 s. **Rosca Scott (Preacher Curl):** Monitora flexão de cotovelo com braços apoiados na almofada inclinada.
 i. **Crucifixo Invertido com Halteres (Rear Delt Fly):** Monitora abdução horizontal para deltoide posterior em visão lateral.
@@ -97,7 +98,7 @@ i. **Crucifixo Invertido com Halteres (Rear Delt Fly):** Monitora abdução hori
 
 ### 3.2. Módulos Ativos do Sistema
 * [`calculo_angulos.py`](./calculo_angulos.py): Motor geométrico que calcula ângulos articulares em 2D, verifica visibilidade dos marcos e possui o cálculo de deltas angulares com âncora de ruído (`calcular_deltas_angulares`), que preserva a detecção de movimentos lentos sem sofrer com ruído de câmera.
-* [`exercicios_fsm.py`](./exercicios_fsm.py): Contrato base `ExercicioBaseFSM` e máquinas de estado dos 14 exercícios. Conta com memória isolada de erros por repetição (`consumir_erros_repeticao`), checagens sem mascaramento (`if` independentes), debounce de persistência (`FRAMES_PERSISTENCIA_ERRO = 3`) e dicionário formal de penalidades (`PENALIDADES_ERRO`).
+* [`exercicios_fsm.py`](./exercicios_fsm.py): Contrato base `ExercicioBaseFSM` e FSMs dos exercícios catalogados, incluindo `PuxadaFrontal` (cadastrada, aguardando gabarito). Conta com memória isolada de erros por repetição (`consumir_erros_repeticao`), checagens sem mascaramento (`if` independentes), debounce de persistência (`FRAMES_PERSISTENCIA_ERRO = 3`) e dicionário formal de penalidades (`PENALIDADES_ERRO`).
 * [`buffer_repeticao.py`](./buffer_repeticao.py): Coletor e recortador automático de repetições completas guiado pelas fases da FSM.
 * [`dtw_evaluator.py`](./dtw_evaluator.py): **Motor unificado de Dynamic Time Warping.** Vetorizado em NumPy 3D *broadcasting* (alta performance), com janela de restrição dinâmica de Sakoe-Chiba, zona de tolerância fisiológica (`deadzone = 4.0`), normalização por $\sqrt{D}$ e contrato tipado `@dataclass DTWResult`.
 * [`avaliador_pontuacao.py`](./avaliador_pontuacao.py): Normalização de baseline estático ($\Delta\theta[t] = \theta[t] - \text{baseline}$), verificação de simetria bilateral em tempo real, cálculo pedagógico de notas e gamificação.
@@ -107,8 +108,8 @@ i. **Crucifixo Invertido com Halteres (Rear Delt Fly):** Monitora abdução hori
 * [`comparar_exercicio.py`](./comparar_exercicio.py): CLI multi-exercício integrada ao orquestrador, com relatório por repetição e resumo da sessão.
 * [`app_tempo_real.py`](./app_tempo_real.py): Aplicação completa com webcam (OpenCV), desenho do esqueleto na tela, painel HUD superior com contagem de repetições, fase atual, ângulos ao vivo, alertas vermelhos de erro e veredito final da última repetição com score DTW.
 * [`servico_ia_api.py`](./servico_ia_api.py) e [`BD/api.py`](./BD/api.py): Serviço singleton em memória e rotas REST FastAPI `/ia/*` para integração com o aplicativo móvel.
-* [`tests/test_pipeline_pontuacao.py`](./tests/test_pipeline_pontuacao.py): Suíte com **124 testes automatizados** (e 137 no total do repositório) aprovados com 100% de sucesso, cobrindo cálculo de ângulos, FSMs dos 14 exercícios, DTW, segmentador canônico, gabaritos, orquestração frame a frame, gamificação, contrato do extrator e a suíte completa de aceite AC1 a AC7 (incluindo extensibilidade OCP).
-* **Gabaritos JSON oficiais em `Gabaritos/`:** Gabaritos para os 14 exercícios do catálogo.
+* [`tests/test_pipeline_pontuacao.py`](./tests/test_pipeline_pontuacao.py): Suíte com **130 testes automatizados** (e 143 no total do repositório) aprovados com 100% de sucesso, cobrindo cálculo de ângulos, FSMs catalogadas, DTW, segmentador canônico, gabaritos, orquestração frame a frame, gamificação, contrato do extrator e a suíte completa de aceite AC1 a AC7 (incluindo extensibilidade OCP).
+* **Gabaritos JSON oficiais em `Gabaritos/`:** Gabaritos para os exercícios homologados. O gabarito de `PuxadaFrontal` será criado pelo extrator quando o vídeo especialista for fornecido.
 
 ### 3.3. Como um Humano Pode Testar Hoje no Computador
 Se você clonar o repositório e tiver Python instalado:

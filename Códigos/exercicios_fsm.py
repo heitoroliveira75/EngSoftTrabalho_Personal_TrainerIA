@@ -1023,6 +1023,91 @@ class PuxadaAltaCostas(ExercicioBaseFSM):
         return erros_no_frame[0] if erros_no_frame else None
 
 
+class PuxadaFrontal(ExercicioBaseFSM):
+    """
+    Avalia a puxada frontal na polia, trazendo a barra a frente do peito.
+    Articulacoes monitoradas: ['cotovelo', 'ombro'].
+    """
+
+    NOMES_FASES = {
+        0: "Bracos Estendidos no Alto (Repouso)",
+        1: "Puxando a Barra a Frente",
+        2: "Pico de Contracao (Barra a Frente do Peito)",
+        3: "Retornando com Controle",
+    }
+
+    MENSAGENS_ERRO = {
+        "PUXADA_CURTA": "Puxe a barra a frente do peito antes de iniciar o retorno.",
+        "OMBRO_ELEVADO": "Mantenha os ombros baixos durante a puxada.",
+        "HIPEREXTENSAO_COTOVELO": "Evite travar os cotovelos ao retornar a barra.",
+    }
+
+    PENALIDADES_ERRO = {
+        "PUXADA_CURTA": 25.0,
+        "OMBRO_ELEVADO": 15.0,
+        "HIPEREXTENSAO_COTOVELO": 15.0,
+    }
+
+    def identificar_fase(self, angulos: dict, posicoes: dict, angulos_deltas: dict) -> int:
+        cotovelo = angulos.get("cotovelo", 160.0)
+        delta_cotovelo = angulos_deltas.get("cotovelo", 0.0)
+        fase = self.fases[1]
+
+        if fase == 0:
+            if cotovelo < 140.0 and delta_cotovelo < 0:
+                fase = 1
+                self.erros_repeticao_atual = []
+        elif fase == 1:
+            if cotovelo <= 85.0:
+                fase = 2
+            elif delta_cotovelo > 0:
+                if cotovelo >= 145.0:
+                    fase = 0
+                elif cotovelo >= 110.0:
+                    fase = 3
+        elif fase == 2:
+            if cotovelo > 95.0 or delta_cotovelo > 0:
+                fase = 3
+        elif fase == 3:
+            if cotovelo >= 145.0:
+                fase = 0
+                self.repeticoes += 1
+
+        return fase
+
+    def classificar(self, angulos: dict, posicoes: dict, angulos_deltas: dict) -> Optional[str]:
+        fase_anterior = self.fases[1]
+        fase_atual = self.identificar_fase(angulos, posicoes, angulos_deltas)
+
+        self.fases[0] = fase_anterior
+        self.fases[1] = fase_atual
+
+        erros_no_frame = []
+        if self.fases[0] == 1 and self.fases[1] == 3:
+            erros_no_frame.append("PUXADA_CURTA")
+
+        candidatos_posturais = []
+        if self.fases[1] == 2 and angulos.get("ombro", 60.0) > 115.0:
+            candidatos_posturais.append("OMBRO_ELEVADO")
+        if self.fases[1] in (0, 3) and (
+            angulos.get("cotovelo", 160.0) > 175.0
+            or angulos.get("cotovelo_orientado", 0.0) < -2.0
+        ):
+            candidatos_posturais.append("HIPEREXTENSAO_COTOVELO")
+
+        erros_no_frame.extend(
+            self.avaliar_erros_posturais_com_debounce(
+                candidatos_posturais,
+                ["OMBRO_ELEVADO", "HIPEREXTENSAO_COTOVELO"],
+            )
+        )
+
+        for err in erros_no_frame:
+            self.registrar_erro(err)
+
+        return erros_no_frame[0] if erros_no_frame else None
+
+
 class CrucifixoReto(ExercicioBaseFSM):
     """
     Avalia o Crucifixo Reto com Halteres (Dumbbell Flat Bench Fly).
@@ -1839,6 +1924,15 @@ CATALOGO_EXERCICIOS: Dict[str, Dict[str, Any]] = {
         "enquadramento": "costas",
         "bilateral": True,
     },
+    "pf": {
+        "id": "puxada_frontal",
+        "nome": "Puxada Frontal",
+        "classe_fsm": PuxadaFrontal,
+        "articulacoes": ["cotovelo", "ombro"],
+        "arquivo_gabarito": "gabarito_especialista_puxada_frontal.json",
+        "enquadramento": "costas",
+        "bilateral": True,
+    },
     "f": {
         "id": "crucifixo_reto",
         "nome": "Crucifixo Reto com Halteres",
@@ -1974,6 +2068,7 @@ def obter_config_exercicio(identificador: str) -> Dict[str, Any]:
         "costas": "c",
         "lat_pulldown": "c",
         "puxada_polia": "c",
+        "puxada_frontal": "pf",
         # 7. Remada Baixa (App ID: 7)
         "7": "7",
         "remada": "7",

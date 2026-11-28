@@ -26,6 +26,27 @@
 
 ## Histórico de Entradas
 
+### [Entrada #026] 2026-11-28 — [Expansão do Catálogo] Preparação da Puxada Frontal para Extração de Gabarito
+- **Objetivo / História de Usuário:** Permitir que o extrator de vídeo localize a FSM de Puxada Frontal e salve seu gabarito especialista.
+- **Tasks Executadas e Artefatos Gerados:**
+  - Adicionada a entrada `"pf"` ao `CATALOGO_EXERCICIOS` e o alias `puxada_frontal` em [`Códigos/exercicios_fsm.py`](../Códigos/exercicios_fsm.py), com `gabarito_especialista_puxada_frontal.json` como destino.
+  - Registrado o enquadramento posterior (`"costas"`), conforme confirmado para o vídeo de referência.
+  - Adicionado teste de resolução do catálogo em [`tests/test_pipeline_pontuacao.py`](../tests/test_pipeline_pontuacao.py).
+  - Atualizados [`Ia/CONTEXTO_IA.md`](./CONTEXTO_IA.md) e [`Ia/EXPLICACAO_IA.md`](./EXPLICACAO_IA.md).
+- **Validação:** `python -m pytest tests/test_pipeline_pontuacao.py -k PuxadaFrontal` — 3 testes aprovados.
+- **Decisões Técnicas e Observações:** Não foi atribuído ID numérico do aplicativo; a seleção pode ser feita pela chave `pf` ou pelo alias `puxada_frontal`. O enquadramento `"costas"` descreve a câmera atrás do sujeito; `--lado` continua selecionando o lado anatômico cujos ângulos serão extraídos. O gabarito ainda depende do vídeo especialista.
+- **Estado Resultante / Próximos Passos:** Após receber o caminho do vídeo, executar `python Códigos/extrator_video.py "<caminho-do-video>" --exercicio puxada_frontal --lado direito`.
+
+### [Entrada #025] 2026-11-28 — [Expansão Biomecânica] FSM standalone para Puxada Frontal
+- **Objetivo / História de Usuário:** Criar uma máquina de estados específica para analisar a puxada na polia com a barra trazida à frente do peito.
+- **Tasks Executadas e Artefatos Gerados:**
+  - Implementada a classe `PuxadaFrontal` em [`Códigos/exercicios_fsm.py`](../Códigos/exercicios_fsm.py), com transições de fase, contagem de repetição, detecção de puxada curta, elevação do ombro e hiperextensão do cotovelo.
+  - Adicionados testes do ciclo ideal e da puxada curta em [`tests/test_pipeline_pontuacao.py`](../tests/test_pipeline_pontuacao.py).
+  - Atualizados [`Ia/CONTEXTO_IA.md`](./CONTEXTO_IA.md) e [`Ia/EXPLICACAO_IA.md`](./EXPLICACAO_IA.md).
+- **Validação:** `python -m pytest tests/test_pipeline_pontuacao.py -k PuxadaFrontal` — 2 testes aprovados.
+- **Decisões Técnicas e Observações:** A classe é independente de `PuxadaAltaCostas`; ela não foi incluída no catálogo porque ainda não há gabarito especialista para essa variação.
+- **Estado Resultante / Próximos Passos:** A FSM pode ser testada diretamente. Para disponibilizá-la no orquestrador, adicionar configuração ao catálogo e gerar/homologar um gabarito próprio.
+
 ### [Entrada #024] 2026-11-27 — [US-08 / Expansão do Catálogo] Adição da Prancha Abdominal e Homologação de Novos Exercícios do App
 - **Objetivo / História de Usuário:**
   - Restaurar e homologar o exercício de Prancha Abdominal (ID 29), extraindo o gabarito de 68 frames via `extrator_video.py` a partir do trecho de prancha alta do vídeo de referência Fit3D (`pushup.mp4` da câmera lateral `50591643` do sujeito `s03`).

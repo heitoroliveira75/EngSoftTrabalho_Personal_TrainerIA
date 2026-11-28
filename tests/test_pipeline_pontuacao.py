@@ -171,6 +171,7 @@ from exercicios_fsm import (
     TricepsCorda,
     FlexaoDiamante,
     RemadaBaixa,
+    PuxadaFrontal,
     obter_config_exercicio,
 )
 
@@ -2381,6 +2382,50 @@ class TestPuxadaAltaCostas:
         assert resultado_rep is not None
         assert resultado_rep.score_final >= 95.0
         assert resultado_rep.aprovado is True
+
+
+class TestPuxadaFrontal:
+    """Valida as transicoes da FSM da puxada frontal na polia."""
+
+    def test_catalogo_resolve_identificador_para_extracao_de_video(self):
+        config = obter_config_exercicio("puxada_frontal")
+
+        assert config["id"] == "puxada_frontal"
+        assert config["classe_fsm"] is PuxadaFrontal
+        assert config["articulacoes"] == ["cotovelo", "ombro"]
+        assert config["arquivo_gabarito"] == "gabarito_especialista_puxada_frontal.json"
+        assert config["enquadramento"] == "costas"
+
+    def test_ciclo_ideal_fsm(self):
+        fsm = PuxadaFrontal()
+
+        fsm.classificar({"cotovelo": 130.0, "ombro": 110.0}, {}, {"cotovelo": -15.0})
+        assert fsm.fases[1] == 1
+
+        fsm.classificar({"cotovelo": 80.0, "ombro": 60.0}, {}, {"cotovelo": -15.0})
+        assert fsm.fases[1] == 2
+
+        fsm.classificar({"cotovelo": 105.0, "ombro": 90.0}, {}, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 3
+
+        fsm.classificar({"cotovelo": 150.0, "ombro": 135.0}, {}, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 0
+        assert fsm.repeticoes == 1
+        assert fsm.consumir_erros_repeticao() == []
+
+    def test_puxada_curta_e_detectada(self):
+        fsm = PuxadaFrontal()
+
+        fsm.classificar({"cotovelo": 130.0, "ombro": 110.0}, {}, {"cotovelo": -10.0})
+        erro = fsm.classificar(
+            {"cotovelo": 115.0, "ombro": 110.0},
+            {},
+            {"cotovelo": 5.0},
+        )
+
+        assert fsm.fases[1] == 3
+        assert erro == "PUXADA_CURTA"
+        assert "PUXADA_CURTA" in fsm.consumir_erros_repeticao()
 
 
 class TestCrucifixoReto:

@@ -2,7 +2,7 @@
 
 > **Propósito deste documento:** Permitir que qualquer agente de IA ou desenvolvedor recupere imediatamente 100% do contexto técnico, arquitetural e histórico da frente de **Inteligência Artificial e Visão Computacional** do projeto **Personal Trainer IA**.
 >
-> **Última atualização:** 2026-11-25 (branch `IA`; 14 exercícios homologados com deadzone fisiológica, normalização por $\sqrt{D}$, alinhamento de baseline, debounce postural e monitoramento de simetria bilateral; 124 testes em pipeline / 131 testes do motor de IA / 137 testes totais aprovados com 100% de sucesso)
+> **Última atualização:** 2026-11-28 (branch `IA`; 22 exercícios catalogados, incluindo `PuxadaFrontal` aguardando gabarito; 130 testes de pipeline + 13 testes de API/serviço = 143 testes totais aprovados)
 
 ---
 
@@ -85,10 +85,10 @@ Estes arquivos compõem a frente de trabalho imediata da branch, homologada por 
 | [`./avaliador_pontuacao.py`](./avaliador_pontuacao.py) | Motor central de pontuação (`ResultadoPontuacaoRepeticao`), laudos pedagógicos hierárquicos, gamificação e `OrquestradorSessao` com interface **frame a frame**. | `calcular_pontuacao()`, `OrquestradorSessao`, `ResultadoPontuacaoRepeticao`, `ResumoPontuacaoSessao` | **Concluído na `TASK-06`** |
 | [`./servico_ia_api.py`](./servico_ia_api.py) | Serviço singleton em memória que gerencia instâncias de `OrquestradorSessao` por usuário, decodifica imagens em RAM via `cv2.imdecode` e provê simulação canônica. | `ServicoIA`, `serializar_resultado_repeticao()`, `serializar_resumo_sessao()` | **Concluído na Sprint US-02** |
 | [`./BD/api.py`](./BD/api.py) | Servidor FastAPI unificado expondo rotas REST do Banco e rotas `/ia/*` para o aplicativo móvel. | Rotas `/ia/reiniciar-sessao`, `/ia/processar-frame`, `/ia/simular-repeticao`, `/ia/resumo-sessao`, `/ia/finalizar-serie-e-pontuar` | **Concluído na Sprint US-02** |
-| [`tests/test_pipeline_pontuacao.py`](tests/test_pipeline_pontuacao.py) | Suíte de testes automatizados com `pytest` cobrindo geometria, ângulos orientados, deltas acumulados, transições de fase com histerese, retenção de erros, DTW vetorizado com deadzone e $\sqrt{D}$, segmentação canônica, orquestração com baseline offset, guardas biomecânicas (ROM/Duration), hiperextensão articular e os 14 exercícios do catálogo. | Testes sem dependência de câmera | **Concluído (124 testes)** |
+| [`tests/test_pipeline_pontuacao.py`](tests/test_pipeline_pontuacao.py) | Suíte de testes automatizados com `pytest` cobrindo geometria, ângulos orientados, deltas acumulados, transições de fase com histerese, retenção de erros, DTW vetorizado com deadzone e $\sqrt{D}$, segmentação canônica, orquestração com baseline offset, guardas biomecânicas (ROM/Duration), hiperextensão articular e os exercícios do catálogo. | Testes sem dependência de câmera | **Concluído (130 testes)** |
 | [`tests/test_servico_ia_api.py`](tests/test_servico_ia_api.py) | Suíte de testes do gerenciador de sessões de IA em memória, decodificação em RAM e simulações canônicas. | `test_servico_ia_*` | **Concluído (7 testes)** |
 | [`tests/test_api_ia_integrada.py`](tests/test_api_ia_integrada.py) | Suíte de testes end-to-end das rotas FastAPI de IA e envio automático de pontos para a gamificação. | `test_rota_ia_*` | **Concluído (6 testes)** |
-| **Total da Suíte Automatizada** | **124 testes de pipeline + 13 testes de API/Serviço = 137 testes aprovados no `pytest` com 100% de sucesso** | `pytest` | **100% Aprovado** |
+| **Total da Suíte Automatizada** | **130 testes de pipeline + 13 testes de API/Serviço = 143 testes aprovados no `pytest` com 100% de sucesso** | `pytest` | **100% Aprovado** |
 | [`./pytest.ini`](./pytest.ini) | Configuração de execução do `pytest` com inclusão automática do diretório raiz no `pythonpath`. | Configuração de testes | **Ativo** |
 | [`./requirements.txt`](./requirements.txt) | Especificação das dependências oficiais da branch `IA` (`numpy`, `opencv-python`, `mediapipe`, `pytest`). | Gerenciamento de ambiente | **Ativo** |
 
@@ -323,6 +323,8 @@ Todas as classes herdam de `ExercicioBaseFSM` e seguem o ciclo de 4 estados (`0 
       - `PUXADA_CURTA` (Penalidade: 25.0 pts, desqualificador): retorno concêntrico sem descer a barra até $80^\circ$.
       - `OMBRO_ELEVADO` (Penalidade: 15.0 pts): ombros não deprimem no pico ($ombro > 115^\circ$ na fase 2).
       - `HIPEREXTENSAO_COTOVELO` (Penalidade: 15.0 pts): tranco no topo com cotovelo $> 175^\circ$.
+
+> **Puxada Frontal (`pf`):** cadastrada em `CATALOGO_EXERCICIOS` com enquadramento posterior (`"enquadramento": "costas"`) e disponível para extração pelo identificador `puxada_frontal`. O gabarito especialista `gabarito_especialista_puxada_frontal.json` será criado quando o vídeo de referência for processado; até lá, a avaliação pelo orquestrador não está pronta.
 
 12. **Crucifixo Reto com Halteres (`tecla "f"`, `CrucifixoReto`)**
     - **Enquadramento:** Livre / banco e abertura visíveis (`"enquadramento": "livre"`).
