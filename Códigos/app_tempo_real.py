@@ -236,6 +236,14 @@ def main():
         print("Erro: Não foi possível aceder à webcam.")
         return
 
+    # Solicita resolução HD (1280x720) e cria janela redimensionável
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+
+    nome_janela = "Personal Trainer IA - Avaliacao em Tempo Real"
+    cv2.namedWindow(nome_janela, cv2.WINDOW_NORMAL)
+    cv2.resizeWindow(nome_janela, 1280, 720)
+
     timestamp_inicial = time.monotonic()
 
     try:
@@ -311,7 +319,7 @@ def main():
                 score_medio_sessao=score_medio_sessao,
             )
 
-            cv2.imshow("Personal Trainer IA - Avaliacao em Tempo Real", frame)
+            cv2.imshow(nome_janela, frame)
 
             # Leitura de comandos do teclado
             tecla = cv2.waitKey(1) & 0xFF
