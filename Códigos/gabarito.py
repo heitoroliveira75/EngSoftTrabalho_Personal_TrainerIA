@@ -481,6 +481,32 @@ def garantir_gabaritos_padrao(sobrescrever: bool = False) -> None:
             descricao="Gabarito padrão ouro para Elevação de Pernas (recorte FSM).",
         ).salvar_json(arq_pernas)
 
+    # 19. Supino Inclinado com Halteres (30°): Cotovelo (160° -> 80° -> 160°), Ombro (75° -> 50° -> 75°)
+    arq_supino_inc = os.path.join(pasta_gabaritos, "gabarito_especialista_supino_inclinado_halteres.json")
+    if not os.path.exists(arq_supino_inc):
+        serie_supino_inc: List[Dict[str, float]] = []
+        for _ in range(5):
+            serie_supino_inc.append({"cotovelo": 160.0, "ombro": 75.0})
+        for val_t in t:
+            serie_supino_inc.append({
+                "cotovelo": float(160.0 - 80.0 * np.sin(val_t)),
+                "ombro": float(75.0 - 25.0 * np.sin(val_t)),
+            })
+        for _ in range(5):
+            serie_supino_inc.append({"cotovelo": 160.0, "ombro": 75.0})
+
+        dados_supino_inc = extrair_primeira_repeticao(
+            "supino_inclinado_halteres",
+            serie_angulos=serie_supino_inc,
+            lancar_excecao=True,
+        )
+        GabaritoExercicio(
+            nome_exercicio="supino_inclinado_halteres",
+            articulacoes=["cotovelo", "ombro"],
+            dados=dados_supino_inc,
+            descricao="Gabarito padrão ouro para Supino Inclinado com Halteres 30° (recorte FSM).",
+        ).salvar_json(arq_supino_inc)
+
 
 if __name__ == "__main__":
     garantir_gabaritos_padrao(sobrescrever=True)

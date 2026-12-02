@@ -108,7 +108,7 @@ i. **Crucifixo Invertido com Halteres (Rear Delt Fly):** Monitora abdução hori
 * [`comparar_exercicio.py`](./comparar_exercicio.py): CLI multi-exercício integrada ao orquestrador, com relatório por repetição e resumo da sessão.
 * [`app_tempo_real.py`](./app_tempo_real.py): Aplicação completa com webcam (OpenCV), desenho do esqueleto na tela, painel HUD superior com contagem de repetições, fase atual, ângulos ao vivo, alertas vermelhos de erro e veredito final da última repetição com score DTW.
 * [`servico_ia_api.py`](./servico_ia_api.py) e [`BD/api.py`](./BD/api.py): Serviço singleton em memória e rotas REST FastAPI `/ia/*` para integração com o aplicativo móvel.
-* [`tests/test_pipeline_pontuacao.py`](./tests/test_pipeline_pontuacao.py): Suíte com **130 testes automatizados** (e 143 no total do repositório) aprovados com 100% de sucesso, cobrindo cálculo de ângulos, FSMs catalogadas, DTW, segmentador canônico, gabaritos, orquestração frame a frame, gamificação, contrato do extrator e a suíte completa de aceite AC1 a AC7 (incluindo extensibilidade OCP).
+* [`tests/test_pipeline_pontuacao.py`](./tests/test_pipeline_pontuacao.py): Suíte com **137 testes automatizados** (e 150 no total do repositório) aprovados com 100% de sucesso, cobrindo cálculo de ângulos, FSMs catalogadas, DTW, segmentador canônico, gabaritos, orquestração frame a frame, gamificação, contrato do extrator e a suíte completa de aceite AC1 a AC7 (incluindo extensibilidade OCP).
 * **Gabaritos JSON oficiais em `Gabaritos/`:** Gabaritos para os exercícios homologados. O gabarito de `PuxadaFrontal` será criado pelo extrator quando o vídeo especialista for fornecido.
 
 ### 3.3. Como um Humano Pode Testar Hoje no Computador
@@ -123,7 +123,7 @@ Se você clonar o repositório e tiver Python instalado:
    ```bash
    pytest
    ```
-   *Roda 121 testes automatizados de pipeline (128 testes no motor de IA / 134 testes totais) com 100% de sucesso.*
+   *Roda 137 testes automatizados de pipeline (144 testes no motor/serviço de IA / 150 testes totais) com 100% de sucesso.*
 
 3. **Executar Demonstração dos Cenários no Orquestrador (Sem Câmera):**
    ```bash
@@ -150,6 +150,7 @@ Se você clonar o repositório e tiver Python instalado:
    * `F`: Seleciona Crucifixo Reto com Halteres.
    * `S`: Seleciona Rosca Scott no Banco (orientação de perfil/lateral).
    * `I`: Seleciona Crucifixo Invertido com Halteres (orientação de perfil/lateral).
+   * `U`: Seleciona Supino Inclinado com Halteres (orientação de perfil/lateral).
    * `L`: Alterna entre lado Direito e Esquerdo.
    * `R`: Reinicia a contagem e os erros da sessão.
    * `Q`: Fecha o programa.

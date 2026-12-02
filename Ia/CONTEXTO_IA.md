@@ -2,7 +2,7 @@
 
 > **Propósito deste documento:** Permitir que qualquer agente de IA ou desenvolvedor recupere imediatamente 100% do contexto técnico, arquitetural e histórico da frente de **Inteligência Artificial e Visão Computacional** do projeto **Personal Trainer IA**.
 >
-> **Última atualização:** 2026-11-28 (branch `IA`; 22 exercícios catalogados, incluindo `PuxadaFrontal` aguardando gabarito; 130 testes de pipeline + 13 testes de API/serviço = 143 testes totais aprovados)
+> **Última atualização:** 2026-12-02 (branch `IA`; 23 exercícios catalogados, incluindo Supino Inclinado com Halteres e `PuxadaFrontal` aguardando gabarito; 137 testes de pipeline + 13 testes de API/serviço = 150 testes totais aprovados)
 
 ---
 
@@ -85,10 +85,10 @@ Estes arquivos compõem a frente de trabalho imediata da branch, homologada por 
 | [`./avaliador_pontuacao.py`](./avaliador_pontuacao.py) | Motor central de pontuação (`ResultadoPontuacaoRepeticao`), laudos pedagógicos hierárquicos, gamificação e `OrquestradorSessao` com interface **frame a frame**. | `calcular_pontuacao()`, `OrquestradorSessao`, `ResultadoPontuacaoRepeticao`, `ResumoPontuacaoSessao` | **Concluído na `TASK-06`** |
 | [`./servico_ia_api.py`](./servico_ia_api.py) | Serviço singleton em memória que gerencia instâncias de `OrquestradorSessao` por usuário, decodifica imagens em RAM via `cv2.imdecode` e provê simulação canônica. | `ServicoIA`, `serializar_resultado_repeticao()`, `serializar_resumo_sessao()` | **Concluído na Sprint US-02** |
 | [`./BD/api.py`](./BD/api.py) | Servidor FastAPI unificado expondo rotas REST do Banco e rotas `/ia/*` para o aplicativo móvel. | Rotas `/ia/reiniciar-sessao`, `/ia/processar-frame`, `/ia/simular-repeticao`, `/ia/resumo-sessao`, `/ia/finalizar-serie-e-pontuar` | **Concluído na Sprint US-02** |
-| [`tests/test_pipeline_pontuacao.py`](tests/test_pipeline_pontuacao.py) | Suíte de testes automatizados com `pytest` cobrindo geometria, ângulos orientados, deltas acumulados, transições de fase com histerese, retenção de erros, DTW vetorizado com deadzone e $\sqrt{D}$, segmentação canônica, orquestração com baseline offset, guardas biomecânicas (ROM/Duration), hiperextensão articular e os exercícios do catálogo. | Testes sem dependência de câmera | **Concluído (130 testes)** |
+| [`tests/test_pipeline_pontuacao.py`](tests/test_pipeline_pontuacao.py) | Suíte de testes automatizados com `pytest` cobrindo geometria, ângulos orientados, deltas acumulados, transições de fase com histerese, retenção de erros, DTW vetorizado com deadzone e $\sqrt{D}$, segmentação canônica, orquestração com baseline offset, guardas biomecânicas (ROM/Duration), hiperextensão articular e os exercícios do catálogo. | Testes sem dependência de câmera | **Concluído (137 testes)** |
 | [`tests/test_servico_ia_api.py`](tests/test_servico_ia_api.py) | Suíte de testes do gerenciador de sessões de IA em memória, decodificação em RAM e simulações canônicas. | `test_servico_ia_*` | **Concluído (7 testes)** |
 | [`tests/test_api_ia_integrada.py`](tests/test_api_ia_integrada.py) | Suíte de testes end-to-end das rotas FastAPI de IA e envio automático de pontos para a gamificação. | `test_rota_ia_*` | **Concluído (6 testes)** |
-| **Total da Suíte Automatizada** | **130 testes de pipeline + 13 testes de API/Serviço = 143 testes aprovados no `pytest` com 100% de sucesso** | `pytest` | **100% Aprovado** |
+| **Total da Suíte Automatizada** | **137 testes de pipeline + 13 testes de API/Serviço = 150 testes aprovados no `pytest` com 100% de sucesso** | `pytest` | **100% Aprovado** |
 | [`./pytest.ini`](./pytest.ini) | Configuração de execução do `pytest` com inclusão automática do diretório raiz no `pythonpath`. | Configuração de testes | **Ativo** |
 | [`./requirements.txt`](./requirements.txt) | Especificação das dependências oficiais da branch `IA` (`numpy`, `opencv-python`, `mediapipe`, `pytest`). | Gerenciamento de ambiente | **Ativo** |
 
@@ -121,6 +121,7 @@ Estes arquivos compõem a frente de trabalho imediata da branch, homologada por 
 | [`./Gabaritos/gabarito_especialista_mergulho_banco.json`](../Gabaritos/gabarito_especialista_mergulho_banco.json) | Curva padrão ouro para Mergulho no Banco (features: `["cotovelo", "ombro"]`). | **Ativo (Versionado)** |
 | [`./Gabaritos/gabarito_especialista_abdominal_supra.json`](../Gabaritos/gabarito_especialista_abdominal_supra.json) | Curva padrão ouro para Abdominal Supra (features: `["quadril", "joelho"]`). | **Ativo (Versionado)** |
 | [`./Gabaritos/gabarito_especialista_elevacao_pernas.json`](../Gabaritos/gabarito_especialista_elevacao_pernas.json) | Curva padrão ouro para Elevação de Pernas (features: `["quadril", "joelho"]`). | **Ativo (Versionado)** |
+| [`./Gabaritos/gabarito_especialista_supino_inclinado_halteres.json`](../Gabaritos/gabarito_especialista_supino_inclinado_halteres.json) | Curva padrão ouro para Supino Inclinado com Halteres 30° (features: `["cotovelo", "ombro"]`). | **Ativo (Versionado)** |
 | [`./pose_landmarker_lite.task`](./pose_landmarker_lite.task) | Modelo oficial MediaPipe Pose Landmarker Lite (~5.8 MB), padrão para tempo real e CLI. | **Ativo (Versionado)** |
 | [`./pose_landmarker_full.task`](./pose_landmarker_full.task) | Modelo MediaPipe Pose Landmarker Full (~9.4 MB), alta precisão. | **Versionado** |
 
@@ -369,6 +370,21 @@ Todas as classes herdam de `ExercicioBaseFSM` e seguem o ciclo de 4 estados (`0 
       - `COTOVELO_MUITO_FLEXIONADO` (Penalidade: 15.0 pts): dobra os cotovelos $< 110^\circ$ virando remada curvada.
       - `ELEVACAO_EXCESSIVA` (Penalidade: 15.0 pts): sobe além de $125^\circ$ no pico de contração.
       - `HIPEREXTENSAO_COTOVELO` (Penalidade: 15.0 pts): cotovelos totalmente estendidos/travados $> 175^\circ$.
+
+15. **Supino Inclinado com Halteres (`tecla "u"`, `SupinoInclinadoHalteres`)**
+    - **Enquadramento:** Lateral / Perfil recomendado (`"enquadramento": "lateral"`, `"bilateral": True`).
+    - **Articulações:** `["cotovelo", "ombro"]` (empurrada no banco inclinado a 30° com proteção articular do ombro).
+    - **Transições (guiadas por `cotovelo` e `delta_cotovelo`):**
+      - `0 -> 1` (Início da descida excêntrica a partir do topo): `cotovelo < 135°` e `delta_cotovelo < 0`
+      - `1 -> 2` (Fundo no peitoral superior): `cotovelo <= 90°`
+      - `1 -> 3` (Descida incompleta / empurrada precoce): `delta_cotovelo > 0` e `cotovelo > 105°` (histerese suave para `0` se $\ge 135^\circ$)
+      - `2 -> 3` (Início da empurrada concêntrica): `cotovelo > 100°` ou `delta_cotovelo > 0`
+      - `3 -> 0` (Extensão controlada no topo): `cotovelo >= 145°` (`repeticoes += 1`)
+    - **Erros detectados:**
+      - `DESCIDA_INCOMPLETA` (Penalidade: 25.0 pts, desqualificador imediato): não atinge $\le 90^\circ$ antes de subir.
+      - `DESCIDA_EXCESSIVA` (Penalidade: 15.0 pts, debounce 3 frames): cotovelo desce abaixo de $55^\circ$ no fundo.
+      - `ABERTURA_EXCESSIVA_OMBRO` (Penalidade: 15.0 pts, debounce 3 frames): ombro excessivamente aberto ($> 105^\circ$) durante o movimento.
+      - `HIPEREXTENSAO_COTOVELO` (Penalidade: 15.0 pts, debounce 3 frames): cotovelos travados/hiperestendidos ($> 175^\circ$ ou orientado $< -2^\circ$) no topo.
 
 ---
 

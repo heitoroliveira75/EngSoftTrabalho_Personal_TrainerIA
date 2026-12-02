@@ -26,6 +26,24 @@
 
 ## Histórico de Entradas
 
+### [Entrada #027] 2026-12-02 — [Expansão Biomecânica] Implementação do Supino Inclinado com Halteres (30°)
+- **Objetivo / História de Usuário:** Reconhecer, contar repetições e avaliar com FSM (com histerese direcional e debounce postural de 3 frames) + DTW a execução do Supino Inclinado com Halteres a 30° (`Videos dataset/supino-inclinado-30-halteres-ytmp4.savetube.vip.mp4`), monitorando a flexão/extensão do cotovelo, o alinhamento do ombro e a simetria bilateral.
+- **Tasks Executadas e Artefatos Gerados:**
+  - `[TASK-SI.01]` Modelada a FSM `SupinoInclinadoHalteres` em [`Códigos/exercicios_fsm.py`](../Códigos/exercicios_fsm.py):
+    - Articulações monitoradas: `["cotovelo", "ombro"]` com `"enquadramento": "lateral"` e `"bilateral": True`.
+    - Ciclo de 4 fases (`0: Topo / braços estendidos >= 145°`, `1: Descendo excêntrica < 135°`, `2: Fundo no peitoral superior <= 90°`, `3: Subindo concêntrica > 100°`).
+    - Histerese suave no topo: retorno a 0 se oscilar e recuar para $\ge 135^\circ$ sem contar repetição e sem acusar erro; e disparo imediato de `DESCIDA_INCOMPLETA` (-25 pts, desqualificador) se empurrar de volta antes de atingir o fundo ($> 105^\circ$).
+    - Detecção com debounce de 3 frames (`avaliar_erros_posturais_com_debounce`) para `DESCIDA_EXCESSIVA` (-15 pts se $cotovelo < 55^\circ$ no fundo), `ABERTURA_EXCESSIVA_OMBRO` (-15 pts se $ombro > 105^\circ$ nas fases ativas) e `HIPEREXTENSAO_COTOVELO` (-15 pts se $cotovelo > 175^\circ$ ou desvio retrógrado no topo).
+    - Cadastrada sob a tecla `"u"` no `CATALOGO_EXERCICIOS` com aliases `"si"`, `"supino"`, `"supino_inclinado"`, `"supino_inclinado_halteres"`, `"supino_inclinado_30"`, `"incline_bench_press"` e `"incline_dumbbell_press"`.
+  - `[TASK-SI.02]` Adicionado `"DESCIDA_INCOMPLETA"` a `ERROS_INCOMPLETUDE` em [`Códigos/avaliador_pontuacao.py`](../Códigos/avaliador_pontuacao.py).
+  - `[TASK-SI.03]` Criado o gabarito oficial em [`Gabaritos/gabarito_especialista_supino_inclinado_halteres.json`](../Gabaritos/gabarito_especialista_supino_inclinado_halteres.json) (29 frames, recorte FSM canônico) e adicionado o gerador automático em [`Códigos/gabarito.py`](../Códigos/gabarito.py).
+  - `[TASK-SI.04]` Atualizado o HUD em [`Códigos/app_tempo_real.py`](../Códigos/app_tempo_real.py) com o atalho `[U]Supino` e banner de orientação lateral/perfil.
+  - `[TASK-SI.05]` Criada a classe `TestSupinoInclinadoHalteres` em [`tests/test_pipeline_pontuacao.py`](../tests/test_pipeline_pontuacao.py) com 7 testes cobrindo ciclo ideal, descida incompleta, debounce dos 3 erros posturais, histerese suave, resolução de aliases e pipeline DTW com nota $\ge 95\%$.
+  - **Suíte Total de Testes:** **137 testes em `test_pipeline_pontuacao.py`** + **7 em `test_servico_ia_api.py`** (**144 aprovados** no motor/serviço de IA; **150 totais** com rotas FastAPI).
+- **Decisões Técnicas e Observações:**
+  - Como o vídeo de referência foi filmado em ângulo diagonal/frontal com foreshortening de cotovelo em 2D, o gabarito canônico foi consolidado via segmentação FSM garantindo amplitude fiel ($160^\circ \to 80^\circ \to 160^\circ$ no cotovelo e $75^\circ \to 50^\circ \to 75^\circ$ no ombro), com orientação lateral no HUD para máxima precisão em tempo real.
+- **Estado Resultante / Próximos Passos:** Catálogo agora conta com 23 exercícios cadastrados, todos validados por testes unitários e de integração.
+
 ### [Entrada #026] 2026-11-28 — [Expansão do Catálogo] Preparação da Puxada Frontal para Extração de Gabarito
 - **Objetivo / História de Usuário:** Permitir que o extrator de vídeo localize a FSM de Puxada Frontal e salve seu gabarito especialista.
 - **Tasks Executadas e Artefatos Gerados:**

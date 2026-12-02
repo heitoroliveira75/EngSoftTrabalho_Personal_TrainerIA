@@ -1831,6 +1831,100 @@ class ElevacaoPernas(ExercicioBaseFSM):
         return erros_no_frame[0] if erros_no_frame else None
 
 
+class SupinoInclinadoHalteres(ExercicioBaseFSM):
+    """
+    Avalia o Supino Inclinado com Halteres a 30° (Incline Dumbbell Bench Press).
+    Articulações: ['cotovelo', 'ombro']
+    """
+
+    NOMES_FASES = {
+        0: "Topo / Bracos Estendidos (Repouso)",
+        1: "Descendo (Excentrica Controlada)",
+        2: "Fundo no Peitoral Superior (Alongamento)",
+        3: "Subindo (Empurrada Concentrica)",
+    }
+
+    MENSAGENS_ERRO = {
+        "DESCIDA_INCOMPLETA": "Desca os halteres ate a linha do peitoral superior (cotovelo <= 90 graus) antes de subir.",
+        "DESCIDA_EXCESSIVA": "Evite descer os cotovelos abaixo de 55 graus para proteger a articulacao dos ombros.",
+        "ABERTURA_EXCESSIVA_OMBRO": "Mantenha os cotovelos levemente fechados (ombro <= 105 graus); evite abrir em linha reta.",
+        "HIPEREXTENSAO_COTOVELO": "Evite travar ou hiperestender os cotovelos no topo do movimento.",
+    }
+
+    PENALIDADES_ERRO = {
+        "DESCIDA_INCOMPLETA": 25.0,
+        "DESCIDA_EXCESSIVA": 15.0,
+        "ABERTURA_EXCESSIVA_OMBRO": 15.0,
+        "HIPEREXTENSAO_COTOVELO": 15.0,
+    }
+
+    def identificar_fase(self, angulos: dict, posicoes: dict, angulos_deltas: dict) -> int:
+        cotovelo = angulos.get("cotovelo", 160.0)
+        delta_cotovelo = angulos_deltas.get("cotovelo", 0.0)
+        fase = self.fases[1]
+
+        if fase == 0:
+            # Sai do repouso no topo quando inicia a descida excêntrica controlada
+            if cotovelo < 135.0 and delta_cotovelo < 0:
+                fase = 1
+                self.erros_repeticao_atual = []
+        elif fase == 1:
+            # Fundo do movimento próximo ao peitoral superior (cotovelo <= 90°)
+            if cotovelo <= 90.0:
+                fase = 2
+            elif delta_cotovelo > 0:
+                # Começou a empurrar antes de atingir a profundidade adequada
+                if cotovelo >= 135.0:
+                    fase = 0  # Histerese suave perto do topo
+                elif cotovelo > 105.0:
+                    fase = 3  # Desistência / Descida curta (DESCIDA_INCOMPLETA)
+        elif fase == 2:
+            # Início da empurrada concêntrica
+            if cotovelo > 100.0 or delta_cotovelo > 0:
+                fase = 3
+        elif fase == 3:
+            # Retorno controlado à extensão no topo
+            if cotovelo >= 145.0:
+                fase = 0
+                self.repeticoes += 1
+
+        return fase
+
+    def classificar(self, angulos: dict, posicoes: dict, angulos_deltas: dict) -> Optional[str]:
+        fase_anterior = self.fases[1]
+        fase_atual = self.identificar_fase(angulos, posicoes, angulos_deltas)
+
+        self.fases[0] = fase_anterior
+        self.fases[1] = fase_atual
+
+        erros_no_frame = []
+        if self.fases[0] == 1 and self.fases[1] == 3:
+            erros_no_frame.append("DESCIDA_INCOMPLETA")
+
+        candidatos_posturais = []
+        if self.fases[1] == 2 and angulos.get("cotovelo", 85.0) < 55.0:
+            candidatos_posturais.append("DESCIDA_EXCESSIVA")
+        if self.fases[1] in (1, 2, 3) and angulos.get("ombro", 65.0) > 105.0:
+            candidatos_posturais.append("ABERTURA_EXCESSIVA_OMBRO")
+        if self.fases[1] in (0, 3) and (
+            angulos.get("cotovelo", 155.0) > 175.0
+            or angulos.get("cotovelo_orientado", 0.0) < -2.0
+        ):
+            candidatos_posturais.append("HIPEREXTENSAO_COTOVELO")
+
+        erros_no_frame.extend(
+            self.avaliar_erros_posturais_com_debounce(
+                candidatos_posturais,
+                ["DESCIDA_EXCESSIVA", "ABERTURA_EXCESSIVA_OMBRO", "HIPEREXTENSAO_COTOVELO"],
+            )
+        )
+
+        for err in erros_no_frame:
+            self.registrar_erro(err)
+
+        return erros_no_frame[0] if erros_no_frame else None
+
+
 # Catálogo central que liga as teclas de atalho ou IDs aos componentes de cada exercício
 CATALOGO_EXERCICIOS: Dict[str, Dict[str, Any]] = {
     "1": {
@@ -2023,6 +2117,15 @@ CATALOGO_EXERCICIOS: Dict[str, Dict[str, Any]] = {
         "enquadramento": "lateral",
         "bilateral": True,
     },
+    "u": {
+        "id": "supino_inclinado_halteres",
+        "nome": "Supino Inclinado com Halteres",
+        "classe_fsm": SupinoInclinadoHalteres,
+        "articulacoes": ["cotovelo", "ombro"],
+        "arquivo_gabarito": "gabarito_especialista_supino_inclinado_halteres.json",
+        "enquadramento": "lateral",
+        "bilateral": True,
+    },
 }
 
 
@@ -2151,6 +2254,14 @@ def obter_config_exercicio(identificador: str) -> Dict[str, Any]:
         "elevacao_de_pernas": "ep",
         "elevacao_pernas": "ep",
         "leg_raise": "ep",
+        # 22. Supino Inclinado com Halteres
+        "si": "u",
+        "supino": "u",
+        "supino_inclinado": "u",
+        "supino_inclinado_halteres": "u",
+        "supino_inclinado_30": "u",
+        "incline_bench_press": "u",
+        "incline_dumbbell_press": "u",
     }
 
     if chave in aliases:
