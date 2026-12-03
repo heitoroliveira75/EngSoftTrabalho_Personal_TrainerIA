@@ -1742,38 +1742,38 @@ class _CameraTreinoScreenState extends State<CameraTreinoScreen> {
             ),
 
             // Botão de Demonstração Instantânea (Banca / Avaliação)
-            Flexible(
-              child: ElevatedButton.icon(
-                onPressed: _isSimulando ? null : _simularRepeticaoDemo,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white12,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                ),
-                icon: _isSimulando
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.bolt, color: Colors.amber, size: 18),
-                label: const Text(
-                  'Simular Rep',
-                  style: TextStyle(fontSize: 12),
-                ),
-              ),
-            ),
+            // Flexible(
+              // child: ElevatedButton.icon(
+                // onPressed: _isSimulando ? null : _simularRepeticaoDemo,
+                // style: ElevatedButton.styleFrom(
+                  // backgroundColor: Colors.white12,
+                  // foregroundColor: Colors.white,
+                  // shape: RoundedRectangleBorder(
+                    // borderRadius: BorderRadius.circular(14),
+                  // ),
+                  // padding: const EdgeInsets.symmetric(
+                    // horizontal: 12,
+                    // vertical: 10,
+                  // ),
+                // ),
+                // icon: _isSimulando
+                    // ? const SizedBox(
+                        // width: 16,
+                        // height: 16,
+                        // child: CircularProgressIndicator(
+                          // strokeWidth: 2,
+                          // color: Colors.white,
+                        // ),
+                      // )
+                    // : const Icon(Icons.bolt, color: Colors.amber, size: 18),
+                // label: const Text(
+                  // 'Simular Rep',
+                  // style: TextStyle(fontSize: 12),
+                // ),
+              // ),
+            // ),
 
-            const SizedBox(width: 8),
+            // const SizedBox(width: 8),
 
             // Botão Finalizar Série / Concluir Série Dupla
             Flexible(
@@ -2831,37 +2831,37 @@ class _CameraTreinoScreenState extends State<CameraTreinoScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      setState(() => _isMeuTurno = true);
-                    },
-                    icon: const Icon(Icons.play_arrow, size: 16),
-                    label: const Text('Assumir Vez (Demo)'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF00E676),
-                      side: const BorderSide(color: Color(0xFF00E676)),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: ElevatedButton.icon(
-                    onPressed: _encerrarTreinoDupla,
-                    icon: const Icon(Icons.flag_rounded, size: 16),
-                    label: const Text('Encerrar Treino'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent,
-                      foregroundColor: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            // const SizedBox(height: 24),
+            // Row(
+              // mainAxisAlignment: MainAxisAlignment.center,
+              // children: [
+                // Flexible(
+                  // child: OutlinedButton.icon(
+                    // onPressed: () {
+                      // setState(() => _isMeuTurno = true);
+                    // },
+                    // icon: const Icon(Icons.play_arrow, size: 16),
+                    // label: const Text('Assumir Vez (Demo)'),
+                    // style: OutlinedButton.styleFrom(
+                      // foregroundColor: const Color(0xFF00E676),
+                      // side: const BorderSide(color: Color(0xFF00E676)),
+                    // ),
+                  // ),
+                // ),
+                // const SizedBox(width: 12),
+                // Flexible(
+                  // child: ElevatedButton.icon(
+                    // onPressed: _encerrarTreinoDupla,
+                    // icon: const Icon(Icons.flag_rounded, size: 16),
+                    // label: const Text('Encerrar Treino'),
+                    // style: ElevatedButton.styleFrom(
+                      // backgroundColor: Colors.redAccent,
+                      // foregroundColor: Colors.white,
+                    // ),
+                  // ),
+                // ),
+              // ],
+            //),
           ],
         ),
       ),

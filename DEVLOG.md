@@ -26,6 +26,17 @@
 
 ## Histórico de Entradas
 
+### [Entrada #039] 2026-12-03 — Correção de Crash no Startup do APK Release Android (R8 + ML Kit)
+- **Objetivo / História de Usuário:**
+  - Corrigir falha crítica em que o APK release (`flutter build apk --release`) fechava imediatamente ao abrir no celular Android antes de carregar a primeira tela do Flutter.
+- **Tasks Executadas e Artefatos Gerados:**
+  - `[TASK-ANDROID-01]` Desativação de minificação R8 e resource shrinking no build `release` (`isMinifyEnabled = false`, `isShrinkResources = false`) para impedir a remoção dos construtores `<init>()` dos registrars do ML Kit (`CommonComponentRegistrar`, `VisionCommonRegistrar`, `PoseRegistrar`) utilizados via reflection pelo `MlKitInitProvider` no startup $\rightarrow$ **Artefatos:** `android/app/build.gradle.kts`.
+  - `[TASK-ANDROID-02]` Declaração explícita de `<uses-permission android:name="android.permission.INTERNET" />` no manifesto principal Android $\rightarrow$ **Artefatos:** `android/app/src/main/AndroidManifest.xml`, `.ai_context.md`, `DEVLOG.md`.
+- **Decisões Técnicas e Observações:**
+  - Com AGP `9.1.0` e R8 ativo por padrão em builds release sem regras ProGuard dedicadas, o R8 removia `public void <init>()` dos componentes do Google ML Kit Pose Detection (evidenciado em `build/app/outputs/mapping/release/usage.txt`), provocando crash imediato no `MlKitInitProvider`. Optou-se pela desativação explícita de `isMinifyEnabled`/`isShrinkResources` em `release` para máxima estabilidade de ML Kit, CameraX e JNI.
+- **Estado Resultante / Próximos Passos:**
+  - Configuração Android corrigida; basta regerar o APK com `flutter build apk --release` (ou `flutter clean` + `flutter build apk --release`) e reinstalar no dispositivo.
+
 ### [Entrada #038] 2026-12-03 — Suíte de Stress Test, Concorrência e Benchmark Multi-Usuário (`tests/test_stress_simultaneo.py`)
 - **Objetivo / História de Usuário:**
   - Garantir que o servidor FastAPI (`BD/api.py`), o motor biomecânico em memória (`ia/servico_ia_api.py` com FSM + Buffer + DTW), o streaming via WebSocket (`/ia/ws/{usuario_id}`), as salas de Treino em Dupla (`/dupla/*`) e a autenticação stateless com dispositivo único (`/auth/*`) suportem dezenas de usuários simultâneos sem vazamento de sessão, *race conditions*, degradação de latência (P50/P95/P99) ou consumo excessivo de memória RAM.

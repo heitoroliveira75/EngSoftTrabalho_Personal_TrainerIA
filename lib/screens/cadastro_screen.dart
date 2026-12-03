@@ -234,32 +234,32 @@ class _CadastroScreenState extends State<CadastroScreen> {
                 const SizedBox(height: 24),
 
                 // Divisor "ou"
-                Row(
-                  children: const [
-                    Expanded(
-                      child: Divider(
-                        color: Colors.white24,
-                        thickness: 1,
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Text(
-                        'ou',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Divider(
-                        color: Colors.white24,
-                        thickness: 1,
-                      ),
-                    ),
-                  ],
-                ),
+                // Row(
+                  // children: const [
+                    // Expanded(
+                      // child: Divider(
+                        // color: Colors.white24,
+                        // thickness: 1,
+                      // ),
+                    // ),
+                    // Padding(
+                      // padding: EdgeInsets.symmetric(horizontal: 12.0),
+                      // child: Text(
+                        // 'ou',
+                        // style: TextStyle(
+                          // color: Colors.white70,
+                          // fontSize: 13,
+                        // ),
+                      // ),
+                    // ),
+                    // Expanded(
+                      // child: Divider(
+                        // color: Colors.white24,
+                        // thickness: 1,
+                      // ),
+                    // ),
+                  //],
+                // ),
 
                 const SizedBox(height: 28),
 

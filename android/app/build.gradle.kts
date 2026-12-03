@@ -34,6 +34,9 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // Evita que o R8 remova construtores de registrars do ML Kit Pose Detection no startup
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
