@@ -26,6 +26,21 @@
 
 ## Histórico de Entradas
 
+### [Entrada #037] 2026-12-02 — Integração Incremental de Melhorias das Branches (`origin/IA` e `origin/Teste_frontend_arthur`) na `Banco-de-Dados`
+- **Objetivo / História de Usuário:**
+  - Consolidar na branch `Banco-de-Dados` todos os incrementos ainda ausentes provenientes das demais branches do GitHub (após auditoria completa incluindo `origin/Main`), trazendo correções de botões/textos, alternância de visibilidade de senha, otimização da visualização de perfil de amigos e a expansão do motor biomecânico de 12 para 23 exercícios com debounce postural, simetria bilateral e blindagem MediaPipe.
+- **Tasks Executadas e Artefatos Gerados:**
+  - `[TASK-MERGE-UI-AUTH]` Adição de botão mostrar/ocultar senha nas 4 telas de senha, remoção dos links duplicados `'Faça login.'` em rosa, remoção dos botões sociais placeholder no cadastro, correção da paleta de cores das estatísticas no perfil e remoção do botão legado `'TREINAR'` sem câmera $\rightarrow$ **Artefatos:** `lib/screens/login_screen.dart`, `lib/screens/cadastro_screen.dart`, `lib/screens/change_password_screen.dart`, `lib/screens/redefinir_senha_screen.dart`, `lib/screens/esqueceu_senha_screen.dart`, `lib/screens/profile_screen.dart`, `lib/screens/treino_selecionado_screen.dart`.
+  - `[TASK-MERGE-UI-SOCIAL]` Port de loading inicial sem flicker, parâmetros de pré-preenchimento (`isAmigoConfirmado`, `posicaoGlobalInicial`, `posicaoAmigosInicial`) e cache social curto em memória (45s) com `invalidarCacheSocial()`, preservando privacidade Opção B e cópia de treinos $\rightarrow$ **Artefatos:** `lib/screens/friend_profile_screen.dart`, `lib/screens/amigos_screen.dart`, `lib/screens/leaderboard_screen.dart`.
+  - `[TASK-MERGE-IA-23EX]` Importação de 11 novos exercícios biomecânicos (`puxada_frontal`, `crucifixo_reto`, `rosca_scott`, `crucifixo_invertido`, `elevacao_frontal`, `rosca_alternada`, `triceps_pulley`, `mergulho_banco`, `abdominal_supra`, `elevacao_pernas`, `supino_inclinado_halteres`), 11 novos gabaritos JSON e 3 gabaritos refinados (`elevacao_lateral`, `rosca_martelo`, `triceps_frances`), além de debounce postural (3 frames), simetria bilateral (20°), blindagem MediaPipe (`model_asset_buffer`), janela HD redimensionável no app tempo real e novos testes automatizados $\rightarrow$ **Artefatos:** `Gabaritos/gabarito_especialista_*.json`, `ia/exercicios_fsm.py`, `ia/gabarito.py`, `ia/avaliador_pontuacao.py`, `ia/servico_ia_api.py`, `ia/extrator_video.py`, `ia/app_tempo_real.py`, `tests/test_pipeline_pontuacao.py`.
+  - `[TASK-MERGE-FLUTTER-IA]` Expansão do mapeamento de exercícios no app para todos os 23 exercícios da IA e suporte de extração `quadril`/`joelho` para `abdominal_supra` e `elevacao_pernas` no `PoseService` $\rightarrow$ **Artefatos:** `lib/screens/treino_selecionado_screen.dart`, `lib/screens/lobby_dupla_screen.dart`, `lib/services/pose_service.dart`.
+- **Decisões Técnicas e Observações:**
+  - `origin/Main` foi avaliada e confirmada sem incrementos líquidos frente ao ancestral comum `6f252b4` (commits de teste foram revertidos em `188cdfe`).
+  - Preservadas integralmente as garantias exclusivas de `Banco-de-Dados`: `ISOMETRICO = True` na `PranchaAbdominal`, guardas de isometria/retorno precoce em `ia/buffer_repeticao.py`, proteção `try/except` no `ServicoIA`, resolução de caminhos em `ia/` e `Gabaritos/`, privacidade Opção B, cópia de treinos e auto-login com wake-up do Render.
+  - Validação da suíte automatizada (`pytest`, `flutter analyze`, `flutter test`) delegada ao CI do GitHub Actions conforme diretriz do projeto.
+- **Estado Resultante / Próximos Passos:**
+  - Branch `Banco-de-Dados` sincronizada com 23 exercícios biomecânicos e todas as melhorias de UI/UX das branches irmãs; pronta para revisão final, commit e push para disparo do CI.
+
 ### [Entrada #036] 2026-11-25 — Reorganização Estrutural da Raiz do Repositório (`ia/`, `docs/`, `legado/`)
 - **Objetivo / História de Usuário:**
   - Limpar e estruturar o diretório base do repositório, movendo scripts do motor de IA, documentações humanas/planos de sprint e arquivos legados para pastas dedicadas (`ia/`, `docs/` e `legado/`), mantendo na raiz apenas os arquivos essenciais de build e configuração (Flutter, Docker, Render, Pytest, `README.md`, `DEVLOG.md`, `.ai_context.md`) sem quebrar importações, testes ou deploy.

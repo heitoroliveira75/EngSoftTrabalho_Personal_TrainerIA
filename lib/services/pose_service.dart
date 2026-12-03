@@ -102,8 +102,21 @@ class PoseService {
 
     final exId = exercicioId.trim().toLowerCase();
 
-    // 1. Exercícios de membros inferiores: Agachamento Livre (11 / 2)
-    if (exId == '11' || exId == '2' || exId.contains('agacha') || exId.contains('squat')) {
+    // 1. Exercícios de membros inferiores e core (quadril + joelho):
+    // Agachamento Livre (11/2), Abdominal Supra (28/as) e Elevação de Pernas (30/ep)
+    if (exId == '11' ||
+        exId == '2' ||
+        exId == '28' ||
+        exId == 'as' ||
+        exId == '30' ||
+        exId == 'ep' ||
+        exId.contains('agacha') ||
+        exId.contains('squat') ||
+        exId.contains('abdominal') ||
+        exId.contains('supra') ||
+        exId.contains('crunch') ||
+        exId.contains('perna') ||
+        exId.contains('leg_raise')) {
       if (quadril == null || joelho == null || tornozelo == null || ombro == null) {
         return null;
       }
@@ -149,8 +162,8 @@ class PoseService {
       );
     }
 
-    // 2.5. Prancha Abdominal (29 / p / 12): quadril, joelho e cotovelo
-    if (exId == '29' || exId == 'p' || exId == '12' || exId.contains('prancha') || exId.contains('plank')) {
+    // 2.5. Prancha Abdominal (29 / p): quadril, joelho e cotovelo
+    if (exId == '29' || exId == 'p' || exId.contains('prancha') || exId.contains('plank')) {
       if (ombro == null || cotovelo == null || punho == null || quadril == null || joelho == null || tornozelo == null) {
         return null;
       }
@@ -174,9 +187,11 @@ class PoseService {
       );
     }
 
-    // 3. Exercícios de membros superiores:
-    // Desenvolvimento (16/1), Rosca (20/3), Elevação Lateral (17/18/4), Tríceps Corda (24/23/5), Flexão (5/6),
-    // Puxada Alta Halteres (8), Rosca Martelo (22/9), Tríceps Francês/Testa (26/0), Puxada Alta Costas/Frontal (c)
+    // 3. Exercícios de membros superiores (23 exercícios no catálogo IA):
+    // Desenvolvimento (16/1), Rosca Direta/Alternada/Martelo/Scott (20/21/22/23),
+    // Elevação Lateral/Frontal (17/18), Crucifixo Reto/Invertido (f/19),
+    // Tríceps Corda/Pulley/Francês/Mergulho (24/25/26/27), Flexão (6),
+    // Puxada Alta Halteres/Costas/Frontal (8/c/pf) e Supino Inclinado (u)
     if (ombro == null || cotovelo == null || punho == null || quadril == null) {
       return null;
     }

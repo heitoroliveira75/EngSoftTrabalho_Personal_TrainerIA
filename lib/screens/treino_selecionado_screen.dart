@@ -17,7 +17,6 @@ class TreinoSelecionadoScreen extends StatefulWidget {
 class _TreinoSelecionadoScreenState extends State<TreinoSelecionadoScreen> {
   bool _salvo = false;
   bool _salvando = false;
-  bool _treinando = false;
   String? _idSalvo;
   int _indiceExercicioAtual = 0;
   List<bool> _exerciciosConcluidos = [];
@@ -153,30 +152,100 @@ class _TreinoSelecionadoScreenState extends State<TreinoSelecionadoScreen> {
 
   String _mapearIdExercicio(String? rawId, String exNome) {
     final nomeLower = exNome.toLowerCase();
-    final raw = (rawId ?? '').trim();
-    if (raw == '11' ||
+    final raw = (rawId ?? '').trim().toLowerCase();
+
+    // 1. Abdômen / Core (específicos primeiro para não colidir com 'perna' ou 'eleva')
+    if (raw == '29' ||
+        raw == 'p' ||
+        nomeLower.contains('prancha') ||
+        nomeLower.contains('plank')) {
+      return '29';
+    } else if (raw == '30' ||
+        raw == 'ep' ||
+        (nomeLower.contains('eleva') && nomeLower.contains('perna')) ||
+        nomeLower.contains('leg raise')) {
+      return '30';
+    } else if (raw == '28' ||
+        raw == 'as' ||
+        nomeLower.contains('abdominal') ||
+        nomeLower.contains('supra') ||
+        nomeLower.contains('crunch')) {
+      return '28';
+    }
+    // 2. Pernas
+    else if (raw == '11' ||
         raw == '2' ||
         nomeLower.contains('agacha') ||
-        nomeLower.contains('squat') ||
-        nomeLower.contains('perna')) {
+        nomeLower.contains('squat')) {
       return '11';
-    } else if (raw == '22' ||
+    }
+    // 3. Peitoral e Crucifi­xos
+    else if (raw == 'u' ||
+        raw == 'si' ||
+        (nomeLower.contains('supino') && nomeLower.contains('inclin'))) {
+      return 'u';
+    } else if (raw == '19' ||
+        raw == 'i' ||
+        (nomeLower.contains('crucifixo') && nomeLower.contains('inver')) ||
+        nomeLower.contains('reverse fly')) {
+      return '19';
+    } else if (raw == 'f' ||
+        nomeLower.contains('crucifixo') ||
+        nomeLower.contains('fly')) {
+      return 'f';
+    } else if (raw == '6' ||
+        nomeLower.contains('diamante') ||
+        (nomeLower.contains('flex') &&
+            !nomeLower.contains('mesa') &&
+            !nomeLower.contains('cadeira'))) {
+      return '6';
+    }
+    // 4. Ombros
+    else if (raw == '18' ||
+        raw == 'ef' ||
+        (nomeLower.contains('eleva') && nomeLower.contains('frontal')) ||
+        nomeLower.contains('front raise')) {
+      return '18';
+    } else if (raw == '17' ||
+        raw == '4' ||
+        nomeLower.contains('eleva') ||
+        nomeLower.contains('lateral')) {
+      return '17';
+    }
+    // 5. Bíceps (específicos antes do genérico 'rosca')
+    else if (raw == '22' ||
         raw == '9' ||
         nomeLower.contains('martelo') ||
         nomeLower.contains('hammer')) {
       return '22';
+    } else if (raw == '23' ||
+        raw == 's' ||
+        nomeLower.contains('scott') ||
+        nomeLower.contains('preacher')) {
+      return '23';
+    } else if (raw == '21' ||
+        raw == 'ra' ||
+        (nomeLower.contains('rosca') && nomeLower.contains('altern')) ||
+        nomeLower.contains('alternating')) {
+      return '21';
     } else if (raw == '20' ||
         raw == '3' ||
         nomeLower.contains('rosca') ||
         nomeLower.contains('biceps') ||
         nomeLower.contains('bíceps')) {
       return '20';
-    } else if (raw == '17' ||
-        raw == '18' ||
-        raw == '4' ||
-        nomeLower.contains('eleva') ||
-        nomeLower.contains('lateral')) {
-      return '17';
+    }
+    // 6. Tríceps (específicos antes do genérico 'triceps')
+    else if (raw == '27' ||
+        raw == 'mb' ||
+        nomeLower.contains('mergulho') ||
+        nomeLower.contains('dip')) {
+      return '27';
+    } else if (raw == '25' ||
+        raw == 'tp' ||
+        ((nomeLower.contains('triceps') || nomeLower.contains('tríceps')) &&
+            nomeLower.contains('pulley'))) {
+      return '25';
     } else if (raw == '26' ||
         raw == '0' ||
         nomeLower.contains('frances') ||
@@ -184,20 +253,16 @@ class _TreinoSelecionadoScreenState extends State<TreinoSelecionadoScreen> {
         nomeLower.contains('testa')) {
       return '26';
     } else if (raw == '24' ||
-        raw == '23' ||
         raw == '5' ||
         nomeLower.contains('triceps') ||
         nomeLower.contains('tríceps') ||
         nomeLower.contains('corda')) {
       return '24';
-    } else if (raw == '6' ||
-        nomeLower.contains('diamante') ||
-        (nomeLower.contains('flex') && !nomeLower.contains('mesa') && !nomeLower.contains('cadeira'))) {
-      return '6';
-    } else if (raw == '8' && (nomeLower.contains('puxada') || nomeLower.contains('alta'))) {
-      return '8';
+    }
+    // 7. Costas
+    else if (raw == 'pf' || nomeLower.contains('puxada frontal')) {
+      return 'pf';
     } else if (raw == 'c' ||
-        nomeLower.contains('puxada frontal') ||
         nomeLower.contains('puxada costas') ||
         nomeLower.contains('pulldown')) {
       return 'c';
@@ -207,12 +272,6 @@ class _TreinoSelecionadoScreenState extends State<TreinoSelecionadoScreen> {
       return '8';
     } else if (raw == '7' || raw == '10' || nomeLower.contains('remada')) {
       return '7';
-    } else if (raw == '29' ||
-        raw == 'p' ||
-        raw == '12' ||
-        nomeLower.contains('prancha') ||
-        nomeLower.contains('plank')) {
-      return '29';
     } else {
       return '16';
     }
@@ -494,7 +553,6 @@ class _TreinoSelecionadoScreenState extends State<TreinoSelecionadoScreen> {
   }
 
   Future<void> _executarTreino() async {
-    setState(() => _treinando = true);
     final pontos =
         (widget.treinoData['pontosTotais'] as num?)?.toInt() ?? 100;
     final usuarioId = ApiService().idUsuarioAtual;
@@ -511,7 +569,6 @@ class _TreinoSelecionadoScreenState extends State<TreinoSelecionadoScreen> {
     }
 
     if (!mounted) return;
-    setState(() => _treinando = false);
 
     showDialog(
       context: context,
@@ -946,42 +1003,6 @@ class _TreinoSelecionadoScreenState extends State<TreinoSelecionadoScreen> {
                       letterSpacing: 0.8,
                     ),
                   ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: corTema, width: 2),
-                    ),
-                  ),
-                  onPressed: _treinando ? null : _executarTreino,
-                  child: _treinando
-                      ? SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: corTema,
-                          ),
-                        )
-                      : Text(
-                          'TREINAR',
-                          style: TextStyle(
-                            color: corTema,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2.0,
-                          ),
-                        ),
                 ),
               ),
             ],

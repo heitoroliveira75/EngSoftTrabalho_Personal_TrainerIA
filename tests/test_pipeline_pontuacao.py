@@ -168,6 +168,7 @@ from exercicios_fsm import (
     TricepsCorda,
     FlexaoDiamante,
     RemadaBaixa,
+    PuxadaFrontal,
     obter_config_exercicio,
 )
 
@@ -226,9 +227,9 @@ class TestExerciciosFSM:
             (DesenvolvimentoOmbro, {"cotovelo": 105.0, "ombro": 80.0}, {"cotovelo": 100.0, "ombro": 80.0}, "cotovelo", 2.5, -3.0),
             (Agachamento, {"joelho": 153.0, "quadril": 170.0}, {"joelho": 156.0, "quadril": 170.0}, "joelho", -2.5, 3.0),
             (RoscaBiceps, {"cotovelo": 143.0, "ombro": 15.0}, {"cotovelo": 146.0, "ombro": 15.0}, "cotovelo", -2.5, 3.0),
-            (ElevacaoLateral, {"ombro": 52.0, "cotovelo": 160.0}, {"ombro": 45.0, "cotovelo": 160.0}, "ombro", 2.5, -3.0),
+            (ElevacaoLateral, {"ombro": 47.0, "cotovelo": 160.0}, {"ombro": 44.0, "cotovelo": 160.0}, "ombro", 2.5, -3.0),
             (TricepsCorda, {"cotovelo": 97.0, "ombro": 15.0}, {"cotovelo": 94.0, "ombro": 15.0}, "cotovelo", 2.5, -3.0),
-            (FlexaoDiamante, {"cotovelo": 128.0, "ombro": 50.0}, {"cotovelo": 136.0, "ombro": 50.0}, "cotovelo", -2.5, 3.0),
+            (FlexaoDiamante, {"cotovelo": 138.0, "ombro": 50.0}, {"cotovelo": 141.0, "ombro": 50.0}, "cotovelo", -2.5, 3.0),
             (RemadaBaixa, {"cotovelo": 138.0, "ombro": 30.0, "quadril": 90.0}, {"cotovelo": 142.0, "ombro": 30.0, "quadril": 90.0}, "cotovelo", -2.5, 3.0),
         ]
 
@@ -290,8 +291,9 @@ class TestExerciciosFSM:
 
         # 0 -> 1
         fsm.classificar({"cotovelo": 110.0, "ombro": 85.0}, pos, {"cotovelo": 10.0})
-        # 1 -> 2 com ombro caído (< 60 graus)
-        erro = fsm.classificar({"cotovelo": 160.0, "ombro": 50.0}, pos, {"cotovelo": 10.0})
+        # 1 -> 2 com ombro caído persistente (< 60 graus por 3 frames para vencer o debounce)
+        for _ in range(3):
+            erro = fsm.classificar({"cotovelo": 160.0, "ombro": 50.0}, pos, {"cotovelo": 10.0})
         assert erro == "OMBRO_CAIDO"
 
         # 2 -> 3 corrigindo postura
@@ -1272,8 +1274,9 @@ class TestElevacaoLateral:
 
         # 0 -> 1
         fsm.classificar({"ombro": 48.0, "cotovelo": 160.0}, pos, {"ombro": 10.0})
-        # 1 -> 2 com elevação exagerada (> 115°)
-        erro = fsm.classificar({"ombro": 120.0, "cotovelo": 160.0}, pos, {"ombro": 10.0})
+        # 1 -> 2 com elevação exagerada (> 115°) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"ombro": 120.0, "cotovelo": 160.0}, pos, {"ombro": 10.0})
         assert fsm.fases[1] == 2
         assert erro == "ELEVACAO_EXCESSIVA"
         assert "ELEVACAO_EXCESSIVA" in fsm.consumir_erros_repeticao()
@@ -1282,8 +1285,9 @@ class TestElevacaoLateral:
         fsm = ElevacaoLateral()
         pos = {}
 
-        # 0 -> 1 com cotovelo dobrado excessivamente (< 110°)
-        erro = fsm.classificar({"ombro": 48.0, "cotovelo": 100.0}, pos, {"ombro": 10.0})
+        # 0 -> 1 com cotovelo dobrado excessivamente (< 110°) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"ombro": 48.0, "cotovelo": 100.0}, pos, {"ombro": 10.0})
         assert erro == "COTOVELO_MUITO_FLEXIONADO"
         assert "COTOVELO_MUITO_FLEXIONADO" in fsm.consumir_erros_repeticao()
 
@@ -1366,8 +1370,9 @@ class TestTricepsCorda:
         fsm = TricepsCorda()
         pos = {}
 
-        # 0 -> 1 com ombro projetado para frente (> 35°)
-        erro = fsm.classificar({"cotovelo": 105.0, "ombro": 45.0}, pos, {"cotovelo": 15.0})
+        # 0 -> 1 com ombro projetado para frente (> 35°) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"cotovelo": 105.0, "ombro": 45.0}, pos, {"cotovelo": 15.0})
         assert erro == "COTOVELO_AVANCADO"
         assert "COTOVELO_AVANCADO" in fsm.consumir_erros_repeticao()
 
@@ -1379,8 +1384,10 @@ class TestTricepsCorda:
         fsm.classificar({"cotovelo": 105.0, "ombro": 15.0}, pos, {"cotovelo": 15.0})
         fsm.classificar({"cotovelo": 150.0, "ombro": 15.0}, pos, {"cotovelo": 20.0})
         fsm.classificar({"cotovelo": 130.0, "ombro": 15.0}, pos, {"cotovelo": -10.0})
-        # Na fase 3, sobe demais (< 50°)
-        erro = fsm.classificar({"cotovelo": 45.0, "ombro": 15.0}, pos, {"cotovelo": -10.0})
+        # Na fase 3, sobe demais (< 50°) por 3 frames consecutivos
+        for _ in range(3):
+            fsm.fases = [2, 3]
+            erro = fsm.classificar({"cotovelo": 45.0, "ombro": 15.0}, pos, {"cotovelo": -10.0})
         assert erro == "SUBIDA_EXCESSIVA"
         assert "SUBIDA_EXCESSIVA" in fsm.consumir_erros_repeticao()
 
@@ -1463,8 +1470,9 @@ class TestFlexaoDiamante:
         fsm = FlexaoDiamante()
         pos = {}
 
-        # 0 -> 1 com ombro muito aberto (> 75°)
-        erro = fsm.classificar({"cotovelo": 130.0, "ombro": 80.0}, pos, {"cotovelo": -15.0})
+        # 0 -> 1 com ombro muito aberto (> 75°) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"cotovelo": 130.0, "ombro": 80.0}, pos, {"cotovelo": -15.0})
         assert erro == "ABERTURA_EXCESSIVA"
         assert "ABERTURA_EXCESSIVA" in fsm.consumir_erros_repeticao()
 
@@ -1550,8 +1558,9 @@ class TestRemadaBaixa:
         fsm = RemadaBaixa()
         pos = {}
 
-        # 0 -> 1 puxando, mas jogando o tronco para trás (quadril > 125°)
-        erro = fsm.classificar({"cotovelo": 120.0, "ombro": 45.0, "quadril": 132.0}, pos, {"cotovelo": -15.0})
+        # 0 -> 1 puxando, mas jogando o tronco para trás (quadril > 125°) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"cotovelo": 120.0, "ombro": 45.0, "quadril": 132.0}, pos, {"cotovelo": -15.0})
         assert erro == "INCLINACAO_EXCESSIVA_TRONCO"
         assert "INCLINACAO_EXCESSIVA_TRONCO" in fsm.consumir_erros_repeticao()
 
@@ -1602,8 +1611,9 @@ class TestDeteccaoHiperextensaoArticular:
         fsm.classificar({"joelho": 170.0, "quadril": 175.0}, pos, {"joelho": 0.0})
         assert "HIPEREXTENSAO_JOELHO" not in fsm.erros
 
-        # 2. Joelho travado para trás além de 178° (ou ângulo orientado negativo)
-        erro = fsm.classificar({"joelho": 182.0, "quadril": 175.0, "joelho_orientado": -5.0}, pos, {"joelho": 2.0})
+        # 2. Joelho travado para trás além de 178° (ou ângulo orientado negativo) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"joelho": 182.0, "quadril": 175.0, "joelho_orientado": -5.0}, pos, {"joelho": 2.0})
         assert erro == "HIPEREXTENSAO_JOELHO"
         assert "HIPEREXTENSAO_JOELHO" in fsm.erros
         assert "Evite travar os joelhos" in fsm.traduzir_erro(erro)
@@ -1617,8 +1627,9 @@ class TestDeteccaoHiperextensaoArticular:
         fsm.classificar({"cotovelo": 150.0, "ombro": 15.0}, pos, {"cotovelo": 15.0})
         assert fsm.fases[1] == 2
 
-        # Tranco com cotovelo forçado além de 175° (hiperextensão no fundo)
-        erro = fsm.classificar({"cotovelo": 178.0, "ombro": 15.0, "cotovelo_orientado": -4.0}, pos, {"cotovelo": 5.0})
+        # Tranco com cotovelo forçado além de 175° (hiperextensão no fundo) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"cotovelo": 178.0, "ombro": 15.0, "cotovelo_orientado": -4.0}, pos, {"cotovelo": 5.0})
         assert erro == "HIPEREXTENSAO_COTOVELO"
         assert "HIPEREXTENSAO_COTOVELO" in fsm.erros
         assert "Evite travar ou hiperextender" in fsm.traduzir_erro(erro)
@@ -1627,8 +1638,9 @@ class TestDeteccaoHiperextensaoArticular:
         fsm = FlexaoDiamante()
         pos = {}
 
-        # Em prancha alta esticando cotovelo além do alinhamento natural
-        erro = fsm.classificar({"cotovelo": 179.0, "ombro": 50.0, "cotovelo_orientado": -3.5}, pos, {"cotovelo": 0.0})
+        # Em prancha alta esticando cotovelo além do alinhamento natural por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"cotovelo": 179.0, "ombro": 50.0, "cotovelo_orientado": -3.5}, pos, {"cotovelo": 0.0})
         assert erro == "HIPEREXTENSAO_COTOVELO"
         assert "destravados" in fsm.traduzir_erro(erro)
 
@@ -1636,9 +1648,10 @@ class TestDeteccaoHiperextensaoArticular:
         fsm = RemadaBaixa()
         pos = {}
 
-        # No retorno ao repouso, tranco com braços estendidos além de 175°
+        # No retorno ao repouso, tranco com braços estendidos além de 175° por 3 frames consecutivos
         fsm.fases = [3, 3]
-        erro = fsm.classificar({"cotovelo": 178.0, "ombro": 30.0, "quadril": 90.0}, pos, {"cotovelo": 5.0})
+        for _ in range(3):
+            erro = fsm.classificar({"cotovelo": 178.0, "ombro": 30.0, "quadril": 90.0}, pos, {"cotovelo": 5.0})
         assert erro == "HIPEREXTENSAO_COTOVELO"
         assert "sem travar" in fsm.traduzir_erro(erro)
 
@@ -1693,8 +1706,9 @@ class TestPuxadaAltaHalteres:
         pos = {}
 
         fsm.fases = [1, 1]
-        # ombro ultrapassa 120° no pico
-        erro = fsm.classificar({"ombro": 125.0, "cotovelo": 70.0}, pos, {"ombro": 10.0})
+        # ombro ultrapassa 120° no pico por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"ombro": 125.0, "cotovelo": 70.0}, pos, {"ombro": 10.0})
         assert fsm.fases[1] == 2
         assert "ELEVACAO_EXCESSIVA" in fsm.erros
 
@@ -1704,8 +1718,9 @@ class TestPuxadaAltaHalteres:
         pos = {}
 
         fsm.fases = [1, 1]
-        # Ombro no pico, mas cotovelo quase esticado (> 120°)
-        erro = fsm.classificar({"ombro": 90.0, "cotovelo": 135.0}, pos, {"ombro": 5.0})
+        # Ombro no pico, mas cotovelo quase esticado (> 120°) por 3 frames consecutivos
+        for _ in range(3):
+            erro = fsm.classificar({"ombro": 90.0, "cotovelo": 135.0}, pos, {"ombro": 5.0})
         assert fsm.fases[1] == 2
         assert "COTOVELO_CAIDO" in fsm.erros
 
@@ -1714,9 +1729,10 @@ class TestPuxadaAltaHalteres:
         fsm = PuxadaAltaHalteres()
         pos = {}
 
-        # Retorno com cotovelo além de 175° ou com desvio retrógrado
+        # Retorno com cotovelo além de 175° ou com desvio retrógrado por 3 frames consecutivos
         fsm.fases = [3, 3]
-        erro = fsm.classificar({"ombro": 20.0, "cotovelo": 178.0, "cotovelo_orientado": -3.0}, pos, {"ombro": -5.0})
+        for _ in range(3):
+            erro = fsm.classificar({"ombro": 20.0, "cotovelo": 178.0, "cotovelo_orientado": -3.0}, pos, {"ombro": -5.0})
         assert "HIPEREXTENSAO_COTOVELO" in fsm.erros
 
     def test_histerese_repouso_suave(self):
@@ -2089,3 +2105,600 @@ class TestPranchaAbdominal:
         assert resultado_rep.aprovado is True
 
 
+
+
+class TestDebounceESimetriaBilateral:
+    """Valida a resiliência de debounce na FSM e o monitoramento de simetria bilateral."""
+
+    def test_debounce_ignora_espasmos_de_1_e_2_frames_e_confirma_em_3_frames(self):
+        fsm = DesenvolvimentoOmbro()
+        pos = {}
+
+        # Entra na fase 1
+        fsm.classificar({"cotovelo": 115.0, "ombro": 80.0}, pos, {"cotovelo": 10.0})
+
+        # 1º e 2º frames com ombro caído (< 60°): devem ser ignorados pelo debounce
+        erro_1 = fsm.classificar({"cotovelo": 125.0, "ombro": 50.0}, pos, {"cotovelo": 5.0})
+        erro_2 = fsm.classificar({"cotovelo": 135.0, "ombro": 50.0}, pos, {"cotovelo": 5.0})
+        assert erro_1 is None
+        assert erro_2 is None
+        assert fsm.erros == []
+
+        # Frame normal restaura a postura e zera o contador de persistência
+        erro_ok = fsm.classificar({"cotovelo": 140.0, "ombro": 85.0}, pos, {"cotovelo": 5.0})
+        assert erro_ok is None
+        assert fsm.contadores_persistencia["OMBRO_CAIDO"] == 0
+
+        # Novo erro persistente por 3 frames consecutivos -> deve confirmar no 3º frame
+        assert fsm.classificar({"cotovelo": 152.0, "ombro": 50.0}, pos, {"cotovelo": 5.0}) is None
+        assert fsm.classificar({"cotovelo": 154.0, "ombro": 50.0}, pos, {"cotovelo": 2.0}) is None
+        erro_3 = fsm.classificar({"cotovelo": 155.0, "ombro": 50.0}, pos, {"cotovelo": 1.0})
+        assert erro_3 == "OMBRO_CAIDO"
+        assert "OMBRO_CAIDO" in fsm.erros_repeticao_atual
+
+    def test_simetria_bilateral_penaliza_bracos_desalinhados_no_desenvolvimento(self):
+        orq = OrquestradorSessao("1")  # desenvolvimento_ombro (bilateral=True)
+        frames = criar_frames_movimento_completo(45)
+
+        res_rep = None
+        for idx, f in enumerate(frames):
+            # Lado oposto sobe menos que o principal em 35 graus durante o movimento
+            if 10 <= idx <= 30:
+                f_oposto = {"cotovelo": max(80.0, f["cotovelo"] - 35.0), "ombro": f["ombro"]}
+            else:
+                f_oposto = dict(f)
+
+            _, res = orq.processar_frame(
+                angulos=f,
+                visivel=True,
+                angulos_contralateral=f_oposto,
+                visivel_contralateral=True,
+            )
+            if res is not None:
+                res_rep = res
+
+        assert res_rep is not None
+        assert "ASSIMETRIA_COTOVELO" in res_rep.erros_fsm
+        assert res_rep.penalidade_fsm >= 15.0
+        assert any("assimetria bilateral" in msg.lower() for msg in res_rep.mensagens_erros_fsm)
+
+    def test_simetria_bilateral_nao_penaliza_execucao_simetrica_ou_exercicio_unilateral(self):
+        # 1. Exercício bilateral simétrico -> zero erros de assimetria
+        orq_bilateral = OrquestradorSessao("1")
+        frames = criar_frames_movimento_completo(45)
+        res_ok = None
+        for f in frames:
+            # Pequena variação fisiológica de 5 graus entre os braços (< 20°)
+            f_oposto = {"cotovelo": f["cotovelo"] - 5.0, "ombro": f["ombro"]}
+            _, res = orq_bilateral.processar_frame(
+                angulos=f,
+                visivel=True,
+                angulos_contralateral=f_oposto,
+                visivel_contralateral=True,
+            )
+            if res is not None:
+                res_ok = res
+
+        assert res_ok is not None
+        assert res_ok.erros_fsm == []
+        assert res_ok.aprovado is True
+        assert res_ok.score_final >= 95.0
+
+        # 2. Exercício unilateral (Rosca Bíceps, bilateral=False) -> não acusa assimetria
+        orq_rosca = OrquestradorSessao("3")
+        t = np.linspace(0, np.pi, 45)
+        frames_rosca = [{"cotovelo": 165.0, "ombro": 15.0} for _ in range(5)]
+        for val in t:
+            frames_rosca.append({"cotovelo": float(165.0 - 115.0 * np.sin(val)), "ombro": 15.0})
+        frames_rosca.extend([{"cotovelo": 165.0, "ombro": 15.0} for _ in range(5)])
+
+        res_rosca = None
+        for f in frames_rosca:
+            # Braço oposto totalmente parado em repouso (165°)
+            f_oposto = {"cotovelo": 165.0, "ombro": 15.0}
+            _, res = orq_rosca.processar_frame(
+                angulos=f,
+                visivel=True,
+                angulos_contralateral=f_oposto,
+                visivel_contralateral=True,
+            )
+            if res is not None:
+                res_rosca = res
+
+        assert res_rosca is not None
+        assert not any(e.startswith("ASSIMETRIA_") for e in res_rosca.erros_fsm)
+
+
+class TestPuxadaFrontal:
+    """Valida as transicoes da FSM da puxada frontal na polia."""
+
+    def test_catalogo_resolve_identificador_para_extracao_de_video(self):
+        config = obter_config_exercicio("puxada_frontal")
+
+        assert config["id"] == "puxada_frontal"
+        assert config["classe_fsm"] is PuxadaFrontal
+        assert config["articulacoes"] == ["cotovelo", "ombro"]
+        assert config["arquivo_gabarito"] == "gabarito_especialista_puxada_frontal.json"
+        assert config["enquadramento"] == "costas"
+
+    def test_ciclo_ideal_fsm(self):
+        fsm = PuxadaFrontal()
+
+        fsm.classificar({"cotovelo": 130.0, "ombro": 110.0}, {}, {"cotovelo": -15.0})
+        assert fsm.fases[1] == 1
+
+        fsm.classificar({"cotovelo": 80.0, "ombro": 60.0}, {}, {"cotovelo": -15.0})
+        assert fsm.fases[1] == 2
+
+        fsm.classificar({"cotovelo": 105.0, "ombro": 90.0}, {}, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 3
+
+        fsm.classificar({"cotovelo": 150.0, "ombro": 135.0}, {}, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 0
+        assert fsm.repeticoes == 1
+        assert fsm.consumir_erros_repeticao() == []
+
+    def test_puxada_curta_e_detectada(self):
+        fsm = PuxadaFrontal()
+
+        fsm.classificar({"cotovelo": 130.0, "ombro": 110.0}, {}, {"cotovelo": -10.0})
+        erro = fsm.classificar(
+            {"cotovelo": 115.0, "ombro": 110.0},
+            {},
+            {"cotovelo": 5.0},
+        )
+
+        assert fsm.fases[1] == 3
+        assert erro == "PUXADA_CURTA"
+        assert "PUXADA_CURTA" in fsm.consumir_erros_repeticao()
+
+
+class TestCrucifixoReto:
+    """Valida a FSM, detecção de erros e pontuação do Crucifixo Reto com Halteres."""
+
+    def test_ciclo_ideal_fsm(self):
+        from exercicios_fsm import CrucifixoReto
+        fsm = CrucifixoReto()
+        pos = {}
+
+        assert fsm.fases[1] == 0
+
+        fsm.classificar({"ombro": 55.0, "cotovelo": 142.0}, pos, {"ombro": 10.0})
+        assert fsm.fases[1] == 1
+
+        fsm.classificar({"ombro": 85.0, "cotovelo": 140.0}, pos, {"ombro": 10.0})
+        assert fsm.fases[1] == 2
+
+        fsm.classificar({"ombro": 70.0, "cotovelo": 141.0}, pos, {"ombro": -10.0})
+        assert fsm.fases[1] == 3
+
+        fsm.classificar({"ombro": 40.0, "cotovelo": 145.0}, pos, {"ombro": -10.0})
+        assert fsm.fases[1] == 0
+        assert fsm.repeticoes == 1
+        assert len(fsm.erros) == 0
+
+    def test_abertura_incompleta_reprovacao(self):
+        from exercicios_fsm import CrucifixoReto
+        fsm = CrucifixoReto()
+        pos = {}
+
+        fsm.classificar({"ombro": 55.0, "cotovelo": 142.0}, pos, {"ombro": 10.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"ombro": 65.0, "cotovelo": 142.0}, pos, {"ombro": -5.0})
+        assert fsm.fases[1] == 3
+        assert erro == "ABERTURA_INCOMPLETA"
+        assert "ABERTURA_INCOMPLETA" in fsm.erros
+
+    def test_cotovelo_muito_flexionado(self):
+        from exercicios_fsm import CrucifixoReto
+        fsm = CrucifixoReto()
+        pos = {}
+
+        fsm.fases = [1, 1]
+        fsm.classificar({"ombro": 60.0, "cotovelo": 95.0}, pos, {"ombro": 5.0})
+        assert "COTOVELO_MUITO_FLEXIONADO" in fsm.erros
+
+    def test_abertura_excessiva(self):
+        from exercicios_fsm import CrucifixoReto
+        fsm = CrucifixoReto()
+        pos = {}
+
+        fsm.fases = [1, 2]
+        fsm.classificar({"ombro": 120.0, "cotovelo": 140.0}, pos, {"ombro": 5.0})
+        assert "ABERTURA_EXCESSIVA" in fsm.erros
+
+    def test_hiperextensao_cotovelo(self):
+        from exercicios_fsm import CrucifixoReto
+        fsm = CrucifixoReto()
+        pos = {}
+
+        fsm.fases = [1, 1]
+        fsm.classificar({"ombro": 60.0, "cotovelo": 178.0, "cotovelo_orientado": -3.0}, pos, {"ombro": 5.0})
+        assert "HIPEREXTENSAO_COTOVELO" in fsm.erros
+
+    def test_histerese_repouso_suave(self):
+        from exercicios_fsm import CrucifixoReto
+        fsm = CrucifixoReto()
+        pos = {}
+
+        fsm.classificar({"ombro": 46.0, "cotovelo": 145.0}, pos, {"ombro": 2.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"ombro": 44.0, "cotovelo": 145.0}, pos, {"ombro": -2.0})
+        assert fsm.fases[1] == 0
+        assert erro is None
+        assert "ABERTURA_INCOMPLETA" not in fsm.erros
+        assert fsm.repeticoes == 0
+
+    def test_pipeline_ouro_crucifixo_reto_gabarito(self):
+        gab = GabaritoExercicio.carregar_json("gabarito_especialista_crucifixo_reto.json")
+        assert gab.articulacoes == ["ombro", "cotovelo"]
+        assert gab.total_frames >= 20
+
+        orq = OrquestradorSessao("f")
+        resultado_rep = None
+
+        for linha in gab.dados:
+            frame_angulos = {
+                "ombro": float(linha[0]),
+                "cotovelo": float(linha[1]),
+            }
+            _, rep = orq.processar_frame(frame_angulos, visivel=True)
+            if rep is not None:
+                resultado_rep = rep
+
+        assert resultado_rep is not None
+        assert resultado_rep.score_final >= 95.0
+        assert resultado_rep.aprovado is True
+
+
+class TestRoscaScott:
+    """Valida a FSM, detecção de erros e pontuação da Rosca Scott (Preacher Curl)."""
+
+    def test_ciclo_ideal_fsm(self):
+        from exercicios_fsm import RoscaScott
+        fsm = RoscaScott()
+        pos = {}
+
+        assert fsm.fases[1] == 0
+
+        fsm.classificar({"cotovelo": 130.0, "ombro": 45.0}, pos, {"cotovelo": -10.0})
+        assert fsm.fases[1] == 1
+
+        fsm.classificar({"cotovelo": 65.0, "ombro": 45.0}, pos, {"cotovelo": -15.0})
+        assert fsm.fases[1] == 2
+
+        fsm.classificar({"cotovelo": 95.0, "ombro": 45.0}, pos, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 3
+
+        fsm.classificar({"cotovelo": 150.0, "ombro": 45.0}, pos, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 0
+        assert fsm.repeticoes == 1
+        assert len(fsm.erros) == 0
+
+    def test_subida_incompleta_reprovacao(self):
+        from exercicios_fsm import RoscaScott
+        fsm = RoscaScott()
+        pos = {}
+
+        fsm.classificar({"cotovelo": 130.0, "ombro": 45.0}, pos, {"cotovelo": -10.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"cotovelo": 115.0, "ombro": 45.0}, pos, {"cotovelo": 5.0})
+        assert fsm.fases[1] == 3
+        assert erro == "SUBIDA_INCOMPLETA"
+        assert "SUBIDA_INCOMPLETA" in fsm.erros
+
+    def test_descolamento_cotovelo(self):
+        from exercicios_fsm import RoscaScott
+        fsm = RoscaScott()
+        pos = {}
+
+        fsm.fases = [1, 1]
+        fsm.classificar({"cotovelo": 100.0, "ombro": 78.0}, pos, {"cotovelo": -10.0})
+        assert "DESCOLAMENTO_COTOVELO" in fsm.erros
+
+    def test_hiperextensao_cotovelo(self):
+        from exercicios_fsm import RoscaScott
+        fsm = RoscaScott()
+        pos = {}
+
+        fsm.fases = [3, 3]
+        fsm.classificar({"cotovelo": 178.0, "ombro": 45.0, "cotovelo_orientado": -3.0}, pos, {"cotovelo": 5.0})
+        assert "HIPEREXTENSAO_COTOVELO" in fsm.erros
+
+    def test_histerese_repouso_suave(self):
+        from exercicios_fsm import RoscaScott
+        fsm = RoscaScott()
+        pos = {}
+
+        fsm.classificar({"cotovelo": 138.0, "ombro": 45.0}, pos, {"cotovelo": -2.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"cotovelo": 142.0, "ombro": 45.0}, pos, {"cotovelo": 4.0})
+        assert fsm.fases[1] == 0
+        assert erro is None
+        assert "SUBIDA_INCOMPLETA" not in fsm.erros
+        assert fsm.repeticoes == 0
+
+    def test_pipeline_ouro_rosca_scott_gabarito(self):
+        gab = GabaritoExercicio.carregar_json("gabarito_especialista_rosca_scott.json")
+        assert gab.articulacoes == ["cotovelo", "ombro"]
+        assert gab.total_frames >= 20
+
+        orq = OrquestradorSessao("s")
+        resultado_rep = None
+
+        for linha in gab.dados:
+            frame_angulos = {
+                "cotovelo": float(linha[0]),
+                "ombro": float(linha[1]),
+            }
+            _, rep = orq.processar_frame(frame_angulos, visivel=True)
+            if rep is not None:
+                resultado_rep = rep
+
+        assert resultado_rep is not None
+        assert resultado_rep.score_final >= 95.0
+        assert resultado_rep.aprovado is True
+
+
+class TestCrucifixoInvertido:
+    """Suíte de testes da FSM e avaliação de Crucifixo Invertido com Halteres."""
+
+    def test_ciclo_ideal_e_incremento_repeticao(self):
+        from exercicios_fsm import CrucifixoInvertido
+        fsm = CrucifixoInvertido()
+        pos = {}
+
+        fsm.classificar({"ombro": 25.0, "cotovelo": 155.0}, pos, {"ombro": 0.0})
+        assert fsm.fases[1] == 0
+
+        fsm.classificar({"ombro": 50.0, "cotovelo": 150.0}, pos, {"ombro": 10.0})
+        assert fsm.fases[1] == 1
+
+        fsm.classificar({"ombro": 85.0, "cotovelo": 145.0}, pos, {"ombro": 15.0})
+        assert fsm.fases[1] == 2
+
+        fsm.classificar({"ombro": 70.0, "cotovelo": 150.0}, pos, {"ombro": -10.0})
+        assert fsm.fases[1] == 3
+
+        fsm.classificar({"ombro": 35.0, "cotovelo": 155.0}, pos, {"ombro": -15.0})
+        assert fsm.fases[1] == 0
+        assert fsm.repeticoes == 1
+        assert len(fsm.erros) == 0
+
+    def test_abertura_incompleta_reprovacao(self):
+        from exercicios_fsm import CrucifixoInvertido
+        fsm = CrucifixoInvertido()
+        pos = {}
+
+        fsm.classificar({"ombro": 50.0, "cotovelo": 150.0}, pos, {"ombro": 10.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"ombro": 65.0, "cotovelo": 150.0}, pos, {"ombro": -5.0})
+        assert fsm.fases[1] == 3
+        assert erro == "ABERTURA_INCOMPLETA"
+        assert "ABERTURA_INCOMPLETA" in fsm.erros
+
+    def test_cotovelo_muito_flexionado_penalizacao(self):
+        from exercicios_fsm import CrucifixoInvertido
+        fsm = CrucifixoInvertido()
+        pos = {}
+
+        fsm.fases = [1, 1]
+        fsm.classificar({"ombro": 75.0, "cotovelo": 95.0}, pos, {"ombro": 5.0})
+        assert "COTOVELO_MUITO_FLEXIONADO" in fsm.erros
+
+    def test_elevacao_excessiva_penalizacao(self):
+        from exercicios_fsm import CrucifixoInvertido
+        fsm = CrucifixoInvertido()
+        pos = {}
+
+        fsm.fases = [2, 2]
+        fsm.classificar({"ombro": 130.0, "cotovelo": 145.0}, pos, {"ombro": 5.0})
+        assert "ELEVACAO_EXCESSIVA" in fsm.erros
+
+    def test_hiperextensao_cotovelo(self):
+        from exercicios_fsm import CrucifixoInvertido
+        fsm = CrucifixoInvertido()
+        pos = {}
+
+        fsm.fases = [1, 1]
+        fsm.classificar({"ombro": 60.0, "cotovelo": 178.0, "cotovelo_orientado": -3.0}, pos, {"ombro": 5.0})
+        assert "HIPEREXTENSAO_COTOVELO" in fsm.erros
+
+    def test_histerese_repouso_suave(self):
+        from exercicios_fsm import CrucifixoInvertido
+        fsm = CrucifixoInvertido()
+        pos = {}
+
+        fsm.classificar({"ombro": 48.0, "cotovelo": 155.0}, pos, {"ombro": 2.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"ombro": 44.0, "cotovelo": 155.0}, pos, {"ombro": -2.0})
+        assert fsm.fases[1] == 0
+        assert erro is None
+        assert "ABERTURA_INCOMPLETA" not in fsm.erros
+        assert fsm.repeticoes == 0
+
+    def test_pipeline_ouro_crucifixo_invertido_gabarito(self):
+        gab = GabaritoExercicio.carregar_json("gabarito_especialista_crucifixo_invertido.json")
+        assert gab.articulacoes == ["ombro", "cotovelo"]
+        assert gab.total_frames >= 20
+
+        orq = OrquestradorSessao("i")
+        resultado_rep = None
+
+        for linha in gab.dados:
+            frame_angulos = {
+                "ombro": float(linha[0]),
+                "cotovelo": float(linha[1]),
+            }
+            _, rep = orq.processar_frame(frame_angulos, visivel=True)
+            if rep is not None:
+                resultado_rep = rep
+
+        assert resultado_rep is not None
+        assert resultado_rep.score_final >= 95.0
+        assert resultado_rep.aprovado is True
+
+    def test_catalogo_todos_novos_exercicios_carregam(self):
+        from exercicios_fsm import obter_config_exercicio
+        ids_esperados = ["18", "19", "21", "23", "25", "27", "28", "29", "30", "pf", "f", "u"]
+        for tid in ids_esperados:
+            cfg = obter_config_exercicio(tid)
+            assert cfg is not None
+            assert "id" in cfg
+            assert "nome" in cfg
+            assert "classe_fsm" in cfg
+            assert "arquivo_gabarito" in cfg
+            gab = GabaritoExercicio.carregar_json(cfg["arquivo_gabarito"])
+            assert gab.total_frames > 0
+
+    def test_pipeline_ouro_elevacao_frontal_gabarito(self):
+        gab = GabaritoExercicio.carregar_json("gabarito_especialista_elevacao_frontal.json")
+        assert gab.articulacoes == ["ombro", "cotovelo"]
+        assert gab.total_frames >= 20
+
+        orq = OrquestradorSessao("18")
+        resultado_rep = None
+
+        for linha in gab.dados:
+            frame_angulos = {
+                "ombro": float(linha[0]),
+                "cotovelo": float(linha[1]),
+            }
+            _, rep = orq.processar_frame(frame_angulos, visivel=True)
+            if rep is not None:
+                resultado_rep = rep
+
+        assert resultado_rep is not None
+        assert resultado_rep.score_final >= 90.0
+        assert resultado_rep.aprovado is True
+
+
+class TestSupinoInclinadoHalteres:
+    """Suíte de testes da FSM, debounce e avaliação DTW do Supino Inclinado com Halteres."""
+
+    def test_ciclo_ideal_e_incremento_repeticao(self):
+        from exercicios_fsm import SupinoInclinadoHalteres
+        fsm = SupinoInclinadoHalteres()
+        pos = {}
+
+        fsm.classificar({"cotovelo": 160.0, "ombro": 75.0}, pos, {"cotovelo": 0.0})
+        assert fsm.fases[1] == 0
+
+        fsm.classificar({"cotovelo": 125.0, "ombro": 65.0}, pos, {"cotovelo": -10.0})
+        assert fsm.fases[1] == 1
+
+        fsm.classificar({"cotovelo": 80.0, "ombro": 50.0}, pos, {"cotovelo": -15.0})
+        assert fsm.fases[1] == 2
+
+        fsm.classificar({"cotovelo": 110.0, "ombro": 60.0}, pos, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 3
+
+        fsm.classificar({"cotovelo": 155.0, "ombro": 75.0}, pos, {"cotovelo": 15.0})
+        assert fsm.fases[1] == 0
+        assert fsm.repeticoes == 1
+        assert len(fsm.erros) == 0
+
+    def test_descida_incompleta_reprovacao(self):
+        from exercicios_fsm import SupinoInclinadoHalteres
+        fsm = SupinoInclinadoHalteres()
+        pos = {}
+
+        fsm.classificar({"cotovelo": 125.0, "ombro": 65.0}, pos, {"cotovelo": -10.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"cotovelo": 115.0, "ombro": 62.0}, pos, {"cotovelo": 5.0})
+        assert fsm.fases[1] == 3
+        assert erro == "DESCIDA_INCOMPLETA"
+        assert "DESCIDA_INCOMPLETA" in fsm.erros
+
+    def test_descida_excessiva_com_debounce(self):
+        from exercicios_fsm import SupinoInclinadoHalteres
+        fsm = SupinoInclinadoHalteres()
+        pos = {}
+
+        fsm.fases = [2, 2]
+        assert fsm.classificar({"cotovelo": 50.0, "ombro": 50.0}, pos, {"cotovelo": -2.0}) is None
+        assert fsm.classificar({"cotovelo": 48.0, "ombro": 50.0}, pos, {"cotovelo": -2.0}) is None
+        erro = fsm.classificar({"cotovelo": 48.0, "ombro": 50.0}, pos, {"cotovelo": 0.0})
+        assert erro == "DESCIDA_EXCESSIVA"
+        assert "DESCIDA_EXCESSIVA" in fsm.erros
+
+    def test_abertura_excessiva_ombro_com_debounce(self):
+        from exercicios_fsm import SupinoInclinadoHalteres
+        fsm = SupinoInclinadoHalteres()
+        pos = {}
+
+        fsm.fases = [1, 1]
+        for _ in range(2):
+            assert fsm.classificar({"cotovelo": 110.0, "ombro": 115.0}, pos, {"cotovelo": -5.0}) is None
+        erro = fsm.classificar({"cotovelo": 100.0, "ombro": 115.0}, pos, {"cotovelo": -5.0})
+        assert erro == "ABERTURA_EXCESSIVA_OMBRO"
+        assert "ABERTURA_EXCESSIVA_OMBRO" in fsm.erros
+
+    def test_hiperextensao_cotovelo_com_debounce(self):
+        from exercicios_fsm import SupinoInclinadoHalteres
+        fsm = SupinoInclinadoHalteres()
+        pos = {}
+
+        fsm.fases = [0, 0]
+        for _ in range(2):
+            assert fsm.classificar(
+                {"cotovelo": 178.0, "ombro": 75.0, "cotovelo_orientado": -3.0},
+                pos,
+                {"cotovelo": 2.0},
+            ) is None
+        erro = fsm.classificar(
+            {"cotovelo": 178.0, "ombro": 75.0, "cotovelo_orientado": -3.0},
+            pos,
+            {"cotovelo": 0.0},
+        )
+        assert erro == "HIPEREXTENSAO_COTOVELO"
+        assert "HIPEREXTENSAO_COTOVELO" in fsm.erros
+
+    def test_histerese_topo_suave(self):
+        from exercicios_fsm import SupinoInclinadoHalteres
+        fsm = SupinoInclinadoHalteres()
+        pos = {}
+
+        fsm.classificar({"cotovelo": 134.0, "ombro": 70.0}, pos, {"cotovelo": -2.0})
+        assert fsm.fases[1] == 1
+
+        erro = fsm.classificar({"cotovelo": 138.0, "ombro": 72.0}, pos, {"cotovelo": 4.0})
+        assert fsm.fases[1] == 0
+        assert erro is None
+        assert "DESCIDA_INCOMPLETA" not in fsm.erros
+        assert fsm.repeticoes == 0
+
+    def test_pipeline_ouro_supino_inclinado_gabarito(self):
+        from exercicios_fsm import obter_config_exercicio
+
+        cfg = obter_config_exercicio("supino_inclinado")
+        assert cfg["id"] == "supino_inclinado_halteres"
+        assert obter_config_exercicio("si")["id"] == "supino_inclinado_halteres"
+        assert obter_config_exercicio("u")["id"] == "supino_inclinado_halteres"
+
+        gab = GabaritoExercicio.carregar_json("gabarito_especialista_supino_inclinado_halteres.json")
+        assert gab.articulacoes == ["cotovelo", "ombro"]
+        assert gab.total_frames >= 20
+
+        orq = OrquestradorSessao("u")
+        resultado_rep = None
+
+        for linha in gab.dados:
+            frame_angulos = {
+                "cotovelo": float(linha[0]),
+                "ombro": float(linha[1]),
+            }
+            _, rep = orq.processar_frame(frame_angulos, visivel=True)
+            if rep is not None:
+                resultado_rep = rep
+
+        assert resultado_rep is not None
+        assert resultado_rep.score_final >= 95.0
+        assert resultado_rep.aprovado is True

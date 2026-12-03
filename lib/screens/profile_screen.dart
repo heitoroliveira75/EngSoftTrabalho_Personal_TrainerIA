@@ -465,7 +465,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Flexible(
             child: Text(
               label,
-              style: const TextStyle(color: Color(0xFF64B5F6), fontSize: 14),
+              style: const TextStyle(color: Colors.white70, fontSize: 14),
             ),
           ),
           const SizedBox(width: 8),
@@ -473,7 +473,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Text(
               value,
               style: const TextStyle(
-                color: Color(0xFF2196F3),
+                color: Color(0xFF00E676),
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),

@@ -15,6 +15,8 @@ class _CadastroScreenState extends State<CadastroScreen> {
   final TextEditingController _senhaController = TextEditingController();
   final TextEditingController _confirmarSenhaController = TextEditingController();
   bool _carregando = false;
+  bool _esconderSenha = true;
+  bool _esconderConfirmarSenha = true;
 
   @override
   void dispose() {
@@ -172,7 +174,13 @@ class _CadastroScreenState extends State<CadastroScreen> {
                 _buildInputField(
                   controller: _senhaController,
                   hintText: 'Senha (mínimo 6 caracteres)',
-                  obscureText: true,
+                  obscureText: _esconderSenha,
+                  isPassword: true,
+                  onToggleVisibility: () {
+                    setState(() {
+                      _esconderSenha = !_esconderSenha;
+                    });
+                  },
                 ),
 
                 const SizedBox(height: 14),
@@ -181,7 +189,13 @@ class _CadastroScreenState extends State<CadastroScreen> {
                 _buildInputField(
                   controller: _confirmarSenhaController,
                   hintText: 'Confirme a senha',
-                  obscureText: true,
+                  obscureText: _esconderConfirmarSenha,
+                  isPassword: true,
+                  onToggleVisibility: () {
+                    setState(() {
+                      _esconderConfirmarSenha = !_esconderConfirmarSenha;
+                    });
+                  },
                 ),
 
                 const SizedBox(height: 20),
@@ -247,40 +261,6 @@ class _CadastroScreenState extends State<CadastroScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 20),
-
-                // Botão Continuar com Google
-                _buildSocialButton(
-                  text: 'Continuar com o Google',
-                  icon: const Icon(
-                    Icons.g_mobiledata_rounded,
-                    color: Color(0xFF00E676),
-                    size: 28,
-                  ),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Cadastro social em desenvolvimento.')),
-                    );
-                  },
-                ),
-
-                const SizedBox(height: 12),
-
-                // Botão Continuar com Apple
-                _buildSocialButton(
-                  text: 'Continuar com a Apple',
-                  icon: const Icon(
-                    Icons.apple,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Cadastro social em desenvolvimento.')),
-                    );
-                  },
-                ),
-
                 const SizedBox(height: 28),
 
                 // Rodapé "Já possui uma conta? Faça login."
@@ -294,19 +274,6 @@ class _CadastroScreenState extends State<CadastroScreen> {
                         fontSize: 13,
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
-                      child: const Text(
-                        'Faça login.',
-                        style: TextStyle(
-                          color: Color(0xFF00E676),
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
                     Flexible(
                       child: GestureDetector(
                         onTap: () {
@@ -315,7 +282,7 @@ class _CadastroScreenState extends State<CadastroScreen> {
                         child: const Text(
                           'Faça login.',
                           style: TextStyle(
-                            color: Color(0xFFE91E63), // Rosa vibrante
+                            color: Color(0xFF00E676),
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                           ),
@@ -337,6 +304,8 @@ class _CadastroScreenState extends State<CadastroScreen> {
     required TextEditingController controller,
     required String hintText,
     bool obscureText = false,
+    bool isPassword = false,
+    VoidCallback? onToggleVisibility,
     TextInputType keyboardType = TextInputType.text,
   }) {
     return TextField(
@@ -362,43 +331,15 @@ class _CadastroScreenState extends State<CadastroScreen> {
           borderRadius: BorderRadius.circular(10.0),
           borderSide: const BorderSide(color: Color(0xFF00E676), width: 1.5),
         ),
-      ),
-    );
-  }
-
-  // Widget auxiliar para os botões sociais em cinza carbono
-  Widget _buildSocialButton({
-    required String text,
-    required Widget icon,
-    required VoidCallback onTap,
-  }) {
-    return ElevatedButton(
-      onPressed: onTap,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: const Color(0xFF1E232A),
-        foregroundColor: Colors.white,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10.0),
-          side: const BorderSide(color: Colors.white12),
-        ),
-        elevation: 0,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          icon,
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              text,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
+        suffixIcon: isPassword
+            ? IconButton(
+                icon: Icon(
+                  obscureText ? Icons.visibility_off : Icons.visibility,
+                  color: Colors.white60,
+                ),
+                onPressed: onToggleVisibility,
+              )
+            : null,
       ),
     );
   }

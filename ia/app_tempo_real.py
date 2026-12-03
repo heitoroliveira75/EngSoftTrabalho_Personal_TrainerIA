@@ -40,9 +40,16 @@ def processar_frame_webcam(
     angulos: Dict[str, float],
     visivel: bool,
     alerta_atual: Optional[str],
+    angulos_contralateral: Optional[Dict[str, float]] = None,
+    visivel_contralateral: bool = True,
 ) -> Tuple[Optional[str], Optional[ResultadoPontuacaoRepeticao]]:
     """Delega ao orquestrador o frame e mantém o alerta visível até voltar ao repouso."""
-    alerta, resultado = orquestrador.processar_frame(angulos, visivel=visivel)
+    alerta, resultado = orquestrador.processar_frame(
+        angulos,
+        visivel=visivel,
+        angulos_contralateral=angulos_contralateral,
+        visivel_contralateral=visivel_contralateral,
+    )
     if alerta:
         alerta_atual = orquestrador.fsm.traduzir_erro(alerta)
     elif orquestrador.fsm.fases[1] == 0:
@@ -88,7 +95,7 @@ def desenhar_painel_hud(
     # Linha 1: Exercício ativo, lado e atalhos
     cv2.putText(
         frame,
-        f"Ex: {nome_exercicio} ({lado.upper()}) | [1-8]Exs [9]Martelo [0]Frances [C]Costas [P]Prancha [Q]Sair",
+        f"Ex: {nome_exercicio} ({lado.upper()}) | [1-8]Exs [9]Martelo [0]Frances [C]Costas [F]Crucifixo [S]Scott [I]Invertido [P]Prancha [U]Supino [Q]Sair",
         (12, 25),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.48,
@@ -165,7 +172,7 @@ def desenhar_painel_hud(
         1,
     )
 
-    if any(ex in nome_exercicio.lower() for ex in ("martelo", "frances", "prancha")):
+    if any(ex in nome_exercicio.lower() for ex in ("martelo", "frances", "prancha", "scott", "scoot", "invertido", "supino")):
         cv2.putText(
             frame,
             "ORIENTACAO: Fique de perfil / lateral para analise!",
@@ -185,6 +192,16 @@ def desenhar_painel_hud(
             (0, 215, 255),
             2,
         )
+    elif "crucifixo" in nome_exercicio.lower():
+        cv2.putText(
+            frame,
+            "ORIENTACAO: Enquadre o banco e a abertura dos bracos!",
+            (380, 180),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.50,
+            (0, 215, 255),
+            2,
+        )
 
 
 def main():
@@ -192,8 +209,11 @@ def main():
     garantir_gabaritos_padrao()
     caminho_modelo = garantir_modelo_pose()
 
+    with open(caminho_modelo, "rb") as f:
+        modelo_bytes = f.read()
+
     # 2. Configura o MediaPipe PoseLandmarker em modo VIDEO para rastreio rápido ao vivo
-    base_options = python.BaseOptions(model_asset_path=caminho_modelo)
+    base_options = python.BaseOptions(model_asset_buffer=modelo_bytes)
     options = vision.PoseLandmarkerOptions(
         base_options=base_options,
         running_mode=vision.RunningMode.VIDEO,
@@ -216,6 +236,14 @@ def main():
         print("Erro: Não foi possível aceder à webcam.")
         return
 
+    # Solicita resolução HD (1280x720) e cria janela redimensionável
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+
+    nome_janela = "Personal Trainer IA - Avaliacao em Tempo Real"
+    cv2.namedWindow(nome_janela, cv2.WINDOW_NORMAL)
+    cv2.resizeWindow(nome_janela, 1280, 720)
+
     timestamp_inicial = time.monotonic()
 
     try:
@@ -234,6 +262,8 @@ def main():
 
             angulos_atuais: Dict[str, float] = {}
             corpo_visivel = False
+            angulos_contralateral: Optional[Dict[str, float]] = None
+            visivel_contralateral = False
 
             if resultado.pose_landmarks and len(resultado.pose_landmarks) > 0:
                 pose_landmarks = resultado.pose_landmarks[0]
@@ -243,6 +273,14 @@ def main():
                     lado=lado_ativo,
                 )
 
+                if config.get("bilateral", False):
+                    lado_oposto = "esquerdo" if lado_ativo == "direito" else "direito"
+                    angulos_contralateral, visivel_contralateral = extrair_angulos_exercicio(
+                        landmarks=pose_landmarks,
+                        articulacoes=orquestrador.articulacoes,
+                        lado=lado_oposto,
+                    )
+
                 cor_esqueleto = (0, 0, 255) if alerta_imediato_texto else (0, 255, 0)
                 desenhar_esqueleto(frame, pose_landmarks, w, h, cor_linha=cor_esqueleto)
 
@@ -251,6 +289,8 @@ def main():
                 angulos=angulos_atuais,
                 visivel=corpo_visivel,
                 alerta_atual=alerta_imediato_texto,
+                angulos_contralateral=angulos_contralateral,
+                visivel_contralateral=visivel_contralateral,
             )
             if resultado_repeticao is not None:
                 status = "CORRETA" if resultado_repeticao.aprovado else "INCORRETA"
@@ -279,7 +319,7 @@ def main():
                 score_medio_sessao=score_medio_sessao,
             )
 
-            cv2.imshow("Personal Trainer IA - Avaliacao em Tempo Real", frame)
+            cv2.imshow(nome_janela, frame)
 
             # Leitura de comandos do teclado
             tecla = cv2.waitKey(1) & 0xFF
