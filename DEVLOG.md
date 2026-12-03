@@ -26,6 +26,16 @@
 
 ## Histórico de Entradas
 
+### [Entrada #038] 2026-12-03 — Suíte de Stress Test, Concorrência e Benchmark Multi-Usuário (`tests/test_stress_simultaneo.py`)
+- **Objetivo / História de Usuário:**
+  - Garantir que o servidor FastAPI (`BD/api.py`), o motor biomecânico em memória (`ia/servico_ia_api.py` com FSM + Buffer + DTW), o streaming via WebSocket (`/ia/ws/{usuario_id}`), as salas de Treino em Dupla (`/dupla/*`) e a autenticação stateless com dispositivo único (`/auth/*`) suportem dezenas de usuários simultâneos sem vazamento de sessão, *race conditions*, degradação de latência (P50/P95/P99) ou consumo excessivo de memória RAM.
+- **Tasks Executadas e Artefatos Gerados:**
+  - `[TASK-STRESS-01]` Implementação da suíte de stress e benchmark concorrente (`ThreadPoolExecutor` + `tracemalloc` + percentis de latência P50/P95/P99) cobrindo 4 cenários de alta carga simultânea: (1) 40 atletas treinando 4 exercícios distintos no motor FSM+DTW; (2) 25 conexões WebSocket simultâneas transmitindo pacotes de ângulos e heartbeats; (3) 15 salas de Treino em Dupla (30 atletas) alternando turnos e calculando bônus cooperativo (+20%); e (4) 40 usuários autenticando com bloqueio de segundo aparelho e leitura concorrente de pontuação $\rightarrow$ **Artefatos:** `tests/test_stress_simultaneo.py`, `.ai_context.md`, `DEVLOG.md`.
+- **Decisões Técnicas e Observações:**
+  - A suíte foi projetada em modo híbrido: executa automaticamente no pipeline CI/CD via `pytest` (sem consumir cota nem poluir o banco de produção do Supabase) e também possui um modo CLI de relatório detalhado (`python tests/test_stress_simultaneo.py`) que exibe throughput (frames/s, msg/s, req/s), pico de memória RAM por sessão e latências P50/P95/P99.
+- **Estado Resultante / Próximos Passos:**
+  - Cobertura automatizada de carga e isolamento multi-usuário integrada à pasta `tests/` e pronta para execução contínua no GitHub Actions.
+
 ### [Entrada #037] 2026-12-02 — Integração Incremental de Melhorias das Branches (`origin/IA` e `origin/Teste_frontend_arthur`) na `Banco-de-Dados`
 - **Objetivo / História de Usuário:**
   - Consolidar na branch `Banco-de-Dados` todos os incrementos ainda ausentes provenientes das demais branches do GitHub (após auditoria completa incluindo `origin/Main`), trazendo correções de botões/textos, alternância de visibilidade de senha, otimização da visualização de perfil de amigos e a expansão do motor biomecânico de 12 para 23 exercícios com debounce postural, simetria bilateral e blindagem MediaPipe.
